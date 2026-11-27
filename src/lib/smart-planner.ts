@@ -1,8 +1,35 @@
 import OpenAI from "openai";
 
-const openai = new OpenAI({
-    apiKey: process.env.OPENAI_API_KEY || "dummy",
-});
+/**
+ * OpenAI is optional. Without OPENAI_API_KEY the planner skips every AI call
+ * and uses the built-in fallbacks below (medium difficulty for every chapter,
+ * study-stage topic names), exactly as it does when an AI call fails.
+ */
+const openai = process.env.OPENAI_API_KEY ? new OpenAI({ apiKey: process.env.OPENAI_API_KEY }) : null;
+
+const STUDY_STAGES = [
+    "Core concepts & definitions",
+    "Worked examples",
+    "Practice questions",
+    "PYQs & revision",
+];
+
+/** Daily topics for a chapter without AI: concepts → examples → practice → revision. */
+function fallbackTopics(chapterName: string, targetDays: number): DailyTopic[] {
+    const days = Math.max(1, targetDays);
+    if (days === 1) return [{ topicName: `${chapterName}: concepts, examples & PYQs`, estimatedDays: 1 }];
+    const used = new Map<string, number>();
+    return Array.from({ length: days }, (_, index) => {
+        const stage = STUDY_STAGES[Math.min(STUDY_STAGES.length - 1, Math.floor((index * STUDY_STAGES.length) / days))];
+        const seen = (used.get(stage) ?? 0) + 1;
+        used.set(stage, seen);
+        return { topicName: `${chapterName}: ${stage}${seen > 1 ? ` (part ${seen})` : ""}`, estimatedDays: 1 };
+    });
+}
+
+function defaultDifficulty(chapter: { id: string; name: string }): ChapterDifficulty {
+    return { chapterId: chapter.id, chapterName: chapter.name, difficulty: 3, reasoning: "Standard difficulty" };
+}
 
 export interface ChapterDifficulty {
     chapterId: string;
@@ -25,8 +52,9 @@ export async function decomposeChapterIntoTopics(
     subjectName: string,
     targetDays: number
 ): Promise<DailyTopic[]> {
+    if (!openai) return fallbackTopics(chapterName, targetDays);
     try {
-        const prompt = `You are an CBSE Class 10 curriculum expert for ${subjectName}.
+        const prompt = `You are a CBSE Class 10 curriculum expert for ${subjectName}.
 
 Decompose the chapter "${chapterName}" into ${targetDays} specific, actionable daily topics.
 
@@ -79,7 +107,7 @@ Total topics: ${targetDays}`;
             const remaining = targetDays - topics.length;
             for (let i = 0; i < remaining; i++) {
                 topics.push({
-                    topicName: `${chapterName} - Practice & Problem Solving`,
+                    topicName: `${chapterName}: Practice questions`,
                     estimatedDays: 1,
                 });
             }
@@ -89,11 +117,7 @@ Total topics: ${targetDays}`;
     } catch (error) {
         console.error(`Error decomposing chapter ${chapterName}:`, error);
 
-        // Fallback: divide chapter into generic daily topics
-        return Array(targetDays).fill(null).map((_, index) => ({
-            topicName: `${chapterName} - Part ${index + 1}`,
-            estimatedDays: 1,
-        }));
+        return fallbackTopics(chapterName, targetDays);
     }
 }
 
@@ -104,8 +128,9 @@ export async function predictChapterDifficulty(
     chapterName: string,
     subjectName: string
 ): Promise<number> {
+    if (!openai) return 3;
     try {
-        const prompt = `You are an CBSE Class 10 education expert. Rate the difficulty of this chapter on a scale of 1-5:
+        const prompt = `You are a CBSE Class 10 education expert. Rate the difficulty of this chapter on a scale of 1-5:
 
 Chapter: ${chapterName}
 Subject: ${subjectName}
@@ -146,10 +171,11 @@ export async function predictMultipleChapterDifficulties(
     chapters: Array<{ id: string; name: string }>,
     subjectName: string
 ): Promise<ChapterDifficulty[]> {
+    if (!openai) return chapters.map(defaultDifficulty);
     try {
         const chapterList = chapters.map((c, i) => `${i + 1}. ${c.name}`).join("\n");
 
-        const prompt = `You are an CBSE Class 10 education expert. Rate the difficulty of each chapter on a scale of 1-5:
+        const prompt = `You are a CBSE Class 10 education expert. Rate the difficulty of each chapter on a scale of 1-5:
 
 Subject: ${subjectName}
 Chapters:
@@ -201,12 +227,7 @@ Respond for all ${chapters.length} chapters:`;
         });
     } catch (error) {
         console.error("Error batch predicting difficulties:", error);
-        return chapters.map((c) => ({
-            chapterId: c.id,
-            chapterName: c.name,
-            difficulty: 3,
-            reasoning: "Error predicting difficulty",
-        }));
+        return chapters.map(defaultDifficulty);
     }
 }
 
