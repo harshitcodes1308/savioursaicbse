@@ -45,7 +45,7 @@ function Nav() {
           >
             {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
           </button>
-          {/* Middleware redirects signed-in users away from "/", so visitors here are signed out. */}
+          {/* Signed-in visitors who click these are sent to /dashboard by the middleware. */}
           <Link href="/login" className="sv-nav-link">Sign In</Link>
           <Link href="/signup" className="sv-btn sv-btn-primary sv-btn-sm">Start Free</Link>
         </div>

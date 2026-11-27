@@ -1,60 +1,61 @@
-import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server';
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { jwtVerify } from 'jose';
+import { SESSION_COOKIE, verifySessionToken } from '@/lib/session-token';
 
-const isProtectedRoute = createRouteMatcher(['/dashboard(.*)', '/onboarding(.*)']);
-const isPublicRoute = createRouteMatcher(['/login(.*)', '/signup(.*)', '/']);
+const PROTECTED_PREFIXES = ['/dashboard', '/onboarding'];
+const AUTH_PAGES = ['/login', '/signup'];
 
-export default clerkMiddleware(async (auth, req) => {
-    const { pathname } = req.nextUrl;
+function matches(pathname: string, prefixes: string[]) {
+    return prefixes.some((p) => pathname === p || pathname.startsWith(p + '/'));
+}
+
+async function verifyCreatorToken(token: string | undefined): Promise<boolean> {
+    if (!token) return false;
+    try {
+        const secret = new TextEncoder().encode(process.env.JWT_SECRET + "-creator-panel");
+        const { payload } = await jwtVerify(token, secret);
+        return payload?.role === 'creator';
+    } catch {
+        return false;
+    }
+}
+
+export default async function middleware(req: NextRequest) {
+    const { pathname, search } = req.nextUrl;
 
     // ── Creator Portal Protection ──
     if (pathname.startsWith('/creator/dashboard')) {
-        const creatorToken = req.cookies.get('creator-token')?.value;
-        if (!creatorToken) {
-            return NextResponse.redirect(new URL('/creator/login', req.url));
-        }
-        try {
-            const secret = new TextEncoder().encode(process.env.JWT_SECRET + "-creator-panel");
-            const { payload } = await jwtVerify(creatorToken, secret);
-            if (!payload || payload.role !== 'creator') {
-                throw new Error("Invalid payload");
-            }
-        } catch {
+        if (!(await verifyCreatorToken(req.cookies.get('creator-token')?.value))) {
             const res = NextResponse.redirect(new URL('/creator/login', req.url));
             res.cookies.delete('creator-token');
             return res;
         }
     }
-
-    if (pathname === '/creator/login') {
-        const creatorToken = req.cookies.get('creator-token')?.value;
-        if (creatorToken) {
-            try {
-                const secret = new TextEncoder().encode(process.env.JWT_SECRET + "-creator-panel");
-                const { payload } = await jwtVerify(creatorToken, secret);
-                if (payload && payload.role === 'creator') {
-                    return NextResponse.redirect(new URL('/creator/dashboard', req.url));
-                }
-            } catch {
-                // Ignore, let them log in
-            }
-        }
+    if (pathname === '/creator/login' && (await verifyCreatorToken(req.cookies.get('creator-token')?.value))) {
+        return NextResponse.redirect(new URL('/creator/dashboard', req.url));
     }
 
-    // Protect dashboard and onboarding routes
-    if (isProtectedRoute(req)) {
-        await auth.protect();
+    // ── Student session ──
+    const isProtected = matches(pathname, PROTECTED_PREFIXES);
+    const isAuthPage = matches(pathname, AUTH_PAGES);
+    if (!isProtected && !isAuthPage) return NextResponse.next();
+
+    const userId = await verifySessionToken(req.cookies.get(SESSION_COOKIE)?.value);
+
+    if (isProtected && !userId) {
+        const login = new URL('/login', req.url);
+        login.searchParams.set('next', pathname + search);
+        return NextResponse.redirect(login);
     }
-});
+
+    if (isAuthPage && userId) {
+        return NextResponse.redirect(new URL('/dashboard', req.url));
+    }
+
+    return NextResponse.next();
+}
 
 export const config = {
-  matcher: [
-    // Skip Next.js internals and all static files, unless found in search params
-    '/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)',
-    // Always run for API routes
-    '/(api|trpc)(.*)',
-    '/__clerk/:path*',
-  ],
+    matcher: ['/dashboard/:path*', '/onboarding/:path*', '/login', '/signup', '/creator/:path*'],
 };

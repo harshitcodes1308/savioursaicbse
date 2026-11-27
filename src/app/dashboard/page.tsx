@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useClerk } from "@clerk/nextjs";
+import { signOut } from "@/lib/sign-out";
 import { trpc } from "@/lib/trpc/client";
 import { useEffect, useMemo, useState } from "react";
 import { useResponsive } from "@/hooks/useResponsive";
@@ -135,7 +135,6 @@ function RingStatCard({
 export default function DashboardPage() {
     const router = useRouter();
     const { isMobile, isTablet } = useResponsive();
-    const { signOut } = useClerk();
     const trackCta = useTrackCta();
     const [hoveredCard, setHoveredCard] = useState<string | null>(null);
     const [statsMode, setStatsModeState] = useState<"planner" | "mission">("planner");
@@ -169,7 +168,6 @@ export default function DashboardPage() {
     const handleLogout = async () => {
         setIsLoggingOut(true);
         await signOut();
-        router.push("/login");
     };
 
     const todayDate = useMemo(() =>

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { auth } from "@clerk/nextjs/server";
+import { getSessionUserId } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 
 interface YouTubeSearchItem {
@@ -12,7 +12,7 @@ interface YouTubeSearchItem {
 }
 
 export async function GET(request: NextRequest) {
-    const { userId } = await auth();
+    const userId = await getSessionUserId();
     if (!userId) {
         return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }

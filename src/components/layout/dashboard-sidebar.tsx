@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
-import { useClerk } from "@clerk/nextjs";
+import { signOut } from "@/lib/sign-out";
 import { trpc } from "@/lib/trpc/client";
 import { FEATURE_FLAGS } from "@/lib/featureFlags";
 import { isLockedRoute, getFeatureInfo } from "@/lib/tier-config";
@@ -172,12 +172,10 @@ export default function DashboardSidebar({
   const { theme, toggleTheme } = useTheme();
   const [animKey, setAnimKey] = useState(0);
   const logoutRouter = useRouter();
-  const { signOut } = useClerk();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const handleLogout = async () => {
     setIsLoggingOut(true);
     await signOut();
-    window.location.href = "/";
   };
   const [isOpen, setIsOpen] = useState(false);
   const [upgradeFeature, setUpgradeFeature] = useState<{ name: string; description: string } | null>(null);

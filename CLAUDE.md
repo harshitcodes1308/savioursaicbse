@@ -7,7 +7,7 @@ CBSE Class 10 board exam preparation platform with AI-powered study tools.
 - Inline CSS only - no Tailwind, no CSS modules
 - Fonts: ScotchDisplay Bold (--font-display), Coolvetica (--font-body), Helvetica Neue, ScotchDisplay Italic (--font-tagline) via @font-face
 - CSS variables design system: --bg-base, --bg-surface, --bg-elevated, --bg-border, --accent-gold, --accent-gold-border, --text-primary, --text-secondary, --text-muted
-- Custom JWT auth (jose + bcryptjs) with HttpOnly cookies - NOT NextAuth
+- Email + password auth: bcryptjs + jose JWT in HttpOnly cookie `sv-session` (src/lib/session.ts, src/lib/session-token.ts) - NOT Clerk, NOT NextAuth
 - Deployment: Vercel (savioursai2027.vercel.app) with two Neon databases (preview + production)
 
 ## Commands
@@ -28,7 +28,7 @@ CBSE Class 10 board exam preparation platform with AI-powered study tools.
 - Razorpay one-time orders only: Pro Rs99, Sidekick Bundle Rs299 (all e-books + Pro), single e-book Rs49 (prices in src/lib/pricing.ts)
 - Sidekick E-books: src/data/ebooks-config.ts, src/lib/ebook-*.ts, /dashboard/ebooks, PDFs on Vercel Blob
 - Paid plans expire 31 Mar 2027 and are lazily demoted to FREE after that
-- Google OAuth + credentials auth with mandatory phone collection
+- Email/password sign-up and log-in (/signup, /login, /api/auth/{signup,login,logout}); phone collected in onboarding
 - Onboarding flow (6-step cinematic sequence with pricing selection)
 - Feature flags system (src/lib/featureFlags.ts + src/config/feature-flags.ts)
 - Plan-based access control (src/lib/planAccess.ts + src/lib/tier-config.ts)

@@ -2,7 +2,7 @@
 
 import crypto from "crypto";
 import Razorpay from "razorpay";
-import { auth } from "@clerk/nextjs/server";
+import { getSessionUserId } from "@/lib/session";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { applyEbookPurchase, applyProPurchase, isEbookPurchaseType } from "@/lib/ebook-purchases";
@@ -21,7 +21,7 @@ interface RazorpayResponse {
  */
 export async function verifyPaymentAction(response: RazorpayResponse) {
     try {
-        const { userId } = await auth();
+        const userId = await getSessionUserId();
         if (!userId) {
             return { success: false, error: "User not authenticated" };
         }

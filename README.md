@@ -91,7 +91,7 @@ In local development without a Blob token, PDFs are read from `private-ebooks/fu
 ```mermaid
 graph TD
     Browser[Browser] --> Next[Next.js App Router]
-    Next --> Clerk[Clerk auth]
+    Next --> Auth[Email + password sessions]
     Next --> TRPC[tRPC]
     TRPC --> Prisma[Prisma]
     Prisma --> Neon[Neon PostgreSQL]
@@ -105,7 +105,7 @@ graph TD
 - TypeScript
 - Prisma and Neon PostgreSQL
 - tRPC and React Query
-- Clerk authentication (email and Google sign-in)
+- Email + password accounts (bcrypt-hashed) with an HttpOnly JWT session cookie
 - Razorpay for the one-time Pro, Sidekick Bundle and single e-book purchases
 - Vercel Blob for private Sidekick PDFs
 - OpenAI and YouTube APIs for enabled learning tools (Smart Planner, Study Flow)
@@ -141,6 +141,10 @@ prisma/
   schema.prisma   database schema
 ```
 
+## Authentication
+
+Students sign up at `/signup` (name, email, password) and log in at `/login`. Passwords are hashed with bcrypt; the session is an HttpOnly cookie (`sv-session`, 30 days) holding a signed JWT with only the user id, so plan and profile are always read fresh from the database. `src/middleware.ts` sends signed-out visitors from `/dashboard` and `/onboarding` to `/login`, and signed-in visitors from `/login` and `/signup` to `/dashboard`.
+
 ## Configuration
 
 The main student-facing feature switchboard is `src/lib/featureFlags.ts`. Set a flag to `true` to expose a feature only after it is production-ready.
@@ -148,9 +152,6 @@ The main student-facing feature switchboard is `src/lib/featureFlags.ts`. Set a 
 ```env
 DATABASE_URL=
 JWT_SECRET=
-NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=
-CLERK_SECRET_KEY=
-WEBHOOK_SECRET=
 OPENAI_API_KEY=
 YOUTUBE_API_KEY=
 NEXT_PUBLIC_RAZORPAY_KEY_ID=
@@ -162,16 +163,14 @@ BLOB_READ_WRITE_TOKEN=
 | Variable | Used for |
 |---|---|
 | `DATABASE_URL` | Neon PostgreSQL connection string (preview branch for Preview, main branch for Production) |
-| `JWT_SECRET` | Signs the creator-portal and admin sessions |
-| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` | Student sign-in |
-| `WEBHOOK_SECRET` | Verifies Clerk user webhooks (`/api/webhooks/clerk`) |
+| `JWT_SECRET` | Signs student, creator-portal and admin sessions (use a long random string) |
 | `OPENAI_API_KEY` | Smart Planner and other AI-assisted tools |
 | `YOUTUBE_API_KEY` | Study Flow Watch step |
 | `NEXT_PUBLIC_RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | Razorpay checkout |
 | `RAZORPAY_WEBHOOK_SECRET` | Razorpay webhook (`/api/razorpay/webhook`, event `payment.captured`) |
 | `BLOB_READ_WRITE_TOKEN` | Private Sidekick PDFs on Vercel Blob |
 
-No Upstash, monthly-plan or Domin8 variables are needed.
+No Clerk, Upstash, monthly-plan or Domin8 variables are needed.
 
 ## Commands
 

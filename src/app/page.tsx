@@ -35,10 +35,8 @@ export const metadata: Metadata = {
 /**
  * Public landing page at `/`.
  *
- * The middleware redirects authenticated users away before this renders:
- *   - onboarded   → /dashboard
- *   - mid-onboard → /onboarding
- * So this only ever reaches logged-out visitors.
+ * Public for everyone. The middleware sends signed-in students who open
+ * /login or /signup straight to /dashboard.
  */
 export default function HomePage() {
   return <LandingPage />;

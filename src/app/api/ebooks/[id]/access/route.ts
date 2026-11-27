@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { auth } from "@clerk/nextjs/server";
+import { getSessionUserId } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 import { EBOOK_PREVIEW_PAGES, isEbookId, ownsEbook } from "@/lib/ebook-access";
 import { getEbookUrl } from "@/lib/ebook-storage";
@@ -12,7 +12,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     return NextResponse.json({ error: "Unknown ebook" }, { status: 404 });
   }
 
-  const { userId } = await auth();
+  const userId = await getSessionUserId();
   if (!userId) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import Razorpay from "razorpay";
-import { auth } from "@clerk/nextjs/server";
+import { getSessionUserId } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 import { checkRateLimit, PAYMENT_RATE_LIMIT } from "@/lib/api-rate-limit";
 import { isEbookId, ownsEbook } from "@/lib/ebook-access";
@@ -27,7 +27,7 @@ export async function POST(req: Request) {
             return NextResponse.json({ error: "Unknown ebook" }, { status: 400 });
         }
 
-        const { userId } = await auth();
+        const userId = await getSessionUserId();
         if (!userId) {
             return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
         }

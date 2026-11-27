@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { NextResponse } from "next/server";
-import { auth } from "@clerk/nextjs/server";
+import { getSessionUserId } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 import { isEbookId, ownsEbook } from "@/lib/ebook-access";
 import { isLocalEbookStorage } from "@/lib/ebook-storage";
@@ -16,7 +16,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const variant = new URL(req.url).searchParams.get("variant") === "full" ? "full" : "preview";
   if (!isEbookId(id)) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
-  const { userId } = await auth();
+  const userId = await getSessionUserId();
   if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   if (variant === "full") {
