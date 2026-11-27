@@ -8,6 +8,7 @@ import {
   getMonthTaskCounts,
   getSubjectMeta,
 } from '@/data/monthly-mission';
+import { AppIcon } from '@/components/ui/AppIcon';
 
 // ── localStorage ─────────────────────────────────────────────────────────────
 
@@ -80,13 +81,13 @@ export default function MonthlyMissionPage() {
             <div style={{
               fontFamily: 'var(--font-tagline)', fontSize: 12, fontStyle: 'italic',
               color: 'var(--text-muted)',
-            }}>12-month CBSE board prep - one month at a time.</div>
+            }}>12-month CBSE board prep — one month at a time.</div>
           </div>
           <div style={{
             fontFamily: 'var(--font-body)', fontSize: 12, fontWeight: 600,
             color: mPct === 100 ? 'var(--status-green)' : 'var(--accent-gold)',
           }}>
-            {mounted ? `${mDone}/${mTotal} done` : '-'}
+            {mounted ? `${mDone}/${mTotal} done` : '—'}
           </div>
         </div>
 
@@ -236,10 +237,10 @@ export default function MonthlyMissionPage() {
                           }} />
                         </div>
                         <span style={{ fontFamily: 'var(--font-body)', fontSize: 11, fontWeight: 600, color: wkDone100 ? 'var(--status-green)' : 'var(--text-muted)', minWidth: 28, textAlign: 'right' }}>
-                          {mounted ? `${wkDone}/${wkTotal}` : '-'}
+                          {mounted ? `${wkDone}/${wkTotal}` : '—'}
                         </span>
                       </div>
-                      <span style={{ fontSize: 9, color: 'var(--text-muted)', transform: isCollapsed ? 'none' : 'rotate(90deg)', transition: 'transform 0.2s ease' }}>▶</span>
+                      <span style={{ color: 'var(--text-muted)', transform: isCollapsed ? 'none' : 'rotate(90deg)', transition: 'transform 0.2s ease', display: 'inline-flex' }}><AppIcon name="chevron-right" size={13} /></span>
                     </div>
                   </button>
 
@@ -283,7 +284,7 @@ export default function MonthlyMissionPage() {
                                     transition: 'color 0.15s ease',
                                     textDecoration: isDone ? 'line-through' : 'none',
                                   }}>
-                                    <span style={{ fontSize: 11 }}>{meta.icon}</span>
+                                    <AppIcon name="book" size={11} color={meta.color} />
                                     {meta.short}
                                   </span>
                                 )}

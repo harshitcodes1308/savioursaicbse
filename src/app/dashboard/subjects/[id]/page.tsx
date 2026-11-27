@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { trpc } from "@/lib/trpc/client";
+import { AppIcon } from "@/components/ui/AppIcon";
 
 export default function SubjectChaptersPage() {
     const params = useParams();
@@ -15,7 +16,7 @@ export default function SubjectChaptersPage() {
     if (isLoading) {
         return (
             <div style={{ padding: "24px" }}>
-                <div style={{ color: "var(--text-muted)" }}>Loading chapters...</div>
+                <div style={{ color: "var(--text-secondary)" }}>Loading chapters...</div>
             </div>
         );
     }
@@ -27,10 +28,10 @@ export default function SubjectChaptersPage() {
         <div style={{ padding: "24px", maxWidth: "1200px", margin: "0 auto" }}>
             {/* Breadcrumb */}
             <div style={{ marginBottom: "24px", fontSize: "13px" }}>
-                <Link href="/dashboard/subjects" style={{ color: "var(--text-muted)", textDecoration: "none" }}>
+                <Link href="/dashboard/subjects" style={{ color: "var(--text-secondary)", textDecoration: "none" }}>
                     Subjects
                 </Link>
-                <span style={{ color: "var(--text-secondary)", margin: "0 8px" }}>/</span>
+                <span style={{ color: "var(--text-muted)", margin: "0 8px" }}>/</span>
                 <span style={{ color: "var(--text-primary)" }}>{subjectName}</span>
             </div>
 
@@ -39,7 +40,7 @@ export default function SubjectChaptersPage() {
                 <h1 style={{ fontSize: "28px", fontWeight: "700", color: "var(--text-primary)", marginBottom: "8px" }}>
                     {subjectName} - Chapters
                 </h1>
-                <p style={{ color: "var(--text-muted)", fontSize: "14px" }}>
+                <p style={{ color: "var(--text-secondary)", fontSize: "14px" }}>
                     Select a chapter to view topics and start learning
                 </p>
             </div>
@@ -50,10 +51,10 @@ export default function SubjectChaptersPage() {
                     <div
                         key={chapter.id}
                         style={{
-                            backgroundColor: "#0E0E10",
+                            backgroundColor: "var(--bg-surface)",
                             borderRadius: "12px",
                             padding: "20px 24px",
-                            border: "2px solid var(--border)",
+                            border: "2px solid #374151",
                             display: "flex",
                             alignItems: "center",
                             justifyContent: "space-between"
@@ -71,7 +72,7 @@ export default function SubjectChaptersPage() {
                             {chapter.description && (
                                 <p style={{
                                     fontSize: "13px",
-                                    color: "var(--text-muted)",
+                                    color: "var(--text-secondary)",
                                     marginBottom: "8px"
                                 }}>
                                     {chapter.description}
@@ -79,14 +80,14 @@ export default function SubjectChaptersPage() {
                             )}
                             <div style={{
                                 display: "inline-block",
-                                backgroundColor: "#1F2937",
+                                backgroundColor: "var(--bg-surface)",
                                 padding: "4px 12px",
                                 borderRadius: "16px",
                                 fontSize: "12px",
-                                color: "var(--brand-green)",
+                                color: "#2D81F7",
                                 fontWeight: "600"
                             }}>
-                                📝 Notes coming soon
+                                <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><AppIcon name="notebook" size={14} /> Notes coming soon</span>
                             </div>
                         </div>
 
@@ -94,7 +95,7 @@ export default function SubjectChaptersPage() {
                             fontSize: "32px",
                             opacity: 0.3
                         }}>
-                            📚
+                            <AppIcon name="book" size={17} />
                         </div>
                     </div>
                 ))}
@@ -103,16 +104,16 @@ export default function SubjectChaptersPage() {
             {/* Empty State */}
             {chapters && chapters.length === 0 && (
                 <div style={{
-                    backgroundColor: "#0E0E10",
+                    backgroundColor: "var(--bg-surface)",
                     borderRadius: "16px",
                     padding: "64px",
                     textAlign: "center"
                 }}>
-                    <div style={{ fontSize: "64px", marginBottom: "16px" }}>📖</div>
+                    <div style={{ width: 64, height: 64, borderRadius: 16, margin: "0 auto 18px", display: "grid", placeItems: "center", background: "var(--accent-gold-glow)", border: "1px solid var(--accent-gold-border)", color: "var(--accent-gold)" }}><AppIcon name="book" size={31} /></div>
                     <h3 style={{ fontSize: "18px", fontWeight: "600", color: "var(--text-primary)", marginBottom: "8px" }}>
                         No Chapters Available
                     </h3>
-                    <p style={{ color: "var(--text-muted)", fontSize: "14px" }}>
+                    <p style={{ color: "var(--text-secondary)", fontSize: "14px" }}>
                         Chapters for this subject will be added soon
                     </p>
                 </div>

@@ -4,8 +4,8 @@ import { useState, useEffect } from 'react';
 import { FormatMathText } from '@/components/ui/FormatMathText';
 import { trpc } from '@/lib/trpc/client';
 import { typography } from '@/lib/typography';
-import { CBSE_SUBJECTS, CBSE_CHAPTERS } from '@/lib/cbse-data';
-import type { MCQ } from '@/lib/test-generator';
+import type { MCQ } from '@/lib/custom-test-types';
+import { AppIcon } from '@/components/ui/AppIcon';
 import { useResponsive } from '@/hooks/useResponsive';
 
 type Step =
@@ -22,6 +22,8 @@ type Step =
 export default function CustomiseTestPage() {
     const { isMobile } = useResponsive();
     const [step, setStep] = useState<Step>('subject');
+    const { data: catalog, isLoading: catalogLoading, error: catalogError } = trpc.test.getCatalog.useQuery();
+    const [creationError, setCreationError] = useState('');
 
     // Config states
     const [subject, setSubject] = useState('');
@@ -61,17 +63,25 @@ export default function CustomiseTestPage() {
     }, [step, timeRemaining]);
 
     const handleCreateTest = async () => {
-        const result = await createMutation.mutateAsync({
-            subject,
-            chapters: selectedChapters,
-            totalQuestions,
-            duration,
-        });
+        setCreationError('');
+        try {
+            const result = await createMutation.mutateAsync({
+                subject,
+                chapters: selectedChapters,
+                totalQuestions,
+                duration,
+            });
 
-        setAttemptId(result.attemptId);
-        setQuestions(result.questions as MCQ[]);
-        setTimeRemaining(duration * 60);
-        setStep('test');
+            setAttemptId(result.attemptId);
+            setQuestions(result.questions as MCQ[]);
+            setAnswers({});
+            setMarkedReview([]);
+            setCurrentQuestion(0);
+            setTimeRemaining(duration * 60);
+            setStep('test');
+        } catch (error) {
+            setCreationError(error instanceof Error ? error.message : 'Could not start the test. Please try again.');
+        }
     };
 
     const handleAnswerSelect = (questionId: string, answer: number) => {
@@ -102,6 +112,17 @@ export default function CustomiseTestPage() {
     };
 
     const currentQ = questions[currentQuestion];
+    const selectedSubject = catalog?.find(item => item.id === subject);
+    const chapterOptions = selectedSubject?.chapters ?? [];
+    const chapterGroups = chapterOptions.reduce((groups, chapter) => {
+        const key = chapter.group ?? '';
+        (groups[key] ||= []).push(chapter);
+        return groups;
+    }, {} as Record<string, typeof chapterOptions>);
+    const availableQuestions = chapterOptions
+        .filter(chapter => selectedChapters.includes(chapter.id))
+        .reduce((total, chapter) => total + chapter.questionCount, 0);
+    const maxQuestions = Math.min(50, availableQuestions);
 
     return (
         <div style={{ padding: isMobile ? '16px' : '32px', maxWidth: '1200px', margin: '0 auto', boxSizing: 'border-box' as const, overflowX: 'hidden' as const }}>
@@ -113,14 +134,21 @@ export default function CustomiseTestPage() {
             {step === 'subject' && (
                 <div className="dashboard-card" style={{ padding: '32px' }}>
                     <h2 style={{ ...typography.display, fontSize: '24px', marginBottom: '16px' }}>
-                        Select  the subject you want to create a test for:
+                        Select the subject you want to create a test for:
                     </h2>
+                    <p style={{ ...typography.text, fontSize: '14px', color: 'var(--text-muted)' }}>
+                        Questions come from the Competency Test question banks.
+                    </p>
+                    {catalogLoading && <p style={{ ...typography.text, color: 'var(--text-muted)', marginTop: '16px' }}>Loading question banks…</p>}
+                    {catalogError && <p role="alert" style={{ ...typography.text, color: 'var(--status-red)', marginTop: '16px' }}>Could not load the question banks. Please refresh and try again.</p>}
                     <div style={{ display: 'grid', gridTemplateColumns: isMobile ? 'repeat(2, 1fr)' : 'repeat(3, 1fr)', gap: isMobile ? '10px' : '16px', marginTop: '24px' }}>
-                        {CBSE_SUBJECTS.map((sub) => (
+                        {(catalog ?? []).map((sub) => (
                             <button
-                                key={sub}
+                                key={sub.id}
                                 onClick={() => {
-                                    setSubject(sub);
+                                    setSubject(sub.id);
+                                    setSelectedChapters([]);
+                                    setCreationError('');
                                     setStep('chapters');
                                 }}
                                 className="btn-primary"
@@ -131,7 +159,8 @@ export default function CustomiseTestPage() {
                                     fontWeight: 600,
                                 }}
                             >
-                                {sub}
+                                <span style={{ display: 'block' }}>{sub.name}</span>
+                                <span style={{ display: 'block', fontSize: '12px', fontWeight: 500, opacity: 0.8, marginTop: '4px' }}>{sub.questionCount} questions</span>
                             </button>
                         ))}
                     </div>
@@ -144,23 +173,44 @@ export default function CustomiseTestPage() {
                     <h2 style={{ ...typography.display, fontSize: '24px', marginBottom: '16px' }}>
                         Select chapter(s) for {subject}:
                     </h2>
-                    <div style={{ marginTop: '24px' }}>
-                        {CBSE_CHAPTERS[subject]?.map((ch) => (
-                            <label key={ch} style={{ display: 'flex', alignItems: 'center', marginBottom: '12px', cursor: 'pointer' }}>
-                                <input
-                                    type="checkbox"
-                                    checked={selectedChapters.includes(ch)}
-                                    onChange={(e) => {
-                                        if (e.target.checked) {
-                                            setSelectedChapters([...selectedChapters, ch]);
-                                        } else {
-                                            setSelectedChapters(selectedChapters.filter(c => c !== ch));
-                                        }
-                                    }}
-                                    style={{ width: '20px', height: '20px', marginRight: '12px' }}
-                                />
-                                <span style={{ ...typography.text, fontSize: '16px' }}>{ch}</span>
-                            </label>
+                    <button
+                        type="button"
+                        onClick={() => setSelectedChapters(
+                            selectedChapters.length === chapterOptions.length ? [] : chapterOptions.map(ch => ch.id)
+                        )}
+                        className="btn-ghost"
+                        style={{ ...typography.text, padding: '8px 14px', fontSize: '14px' }}
+                    >
+                        {selectedChapters.length === chapterOptions.length ? 'Clear all' : 'Select all'}
+                    </button>
+                    <div style={{ marginTop: '20px' }}>
+                        {Object.entries(chapterGroups).map(([group, chapters]) => (
+                            <div key={group || 'all'} style={{ marginBottom: group ? '20px' : 0 }}>
+                                {group && (
+                                    <div style={{ ...typography.text, fontSize: '12px', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '10px' }}>
+                                        {group}
+                                    </div>
+                                )}
+                                {chapters.map((ch) => (
+                                    <label key={ch.id} style={{ display: 'flex', alignItems: 'center', marginBottom: '12px', cursor: 'pointer' }}>
+                                        <input
+                                            type="checkbox"
+                                            checked={selectedChapters.includes(ch.id)}
+                                            onChange={(e) => {
+                                                if (e.target.checked) {
+                                                    setSelectedChapters([...selectedChapters, ch.id]);
+                                                } else {
+                                                    setSelectedChapters(selectedChapters.filter(c => c !== ch.id));
+                                                }
+                                            }}
+                                            style={{ width: '20px', height: '20px', marginRight: '12px', accentColor: 'var(--brand-blue)' }}
+                                        />
+                                        <span style={{ ...typography.text, fontSize: '16px' }}>
+                                            {ch.name} <small style={{ color: 'var(--text-muted)' }}>· {ch.questionCount} questions</small>
+                                        </span>
+                                    </label>
+                                ))}
+                            </div>
                         ))}
                     </div>
                     <div style={{ marginTop: '32px', display: 'flex', gap: '12px' }}>
@@ -175,7 +225,10 @@ export default function CustomiseTestPage() {
                             Back
                         </button>
                         <button
-                            onClick={() => setStep('config')}
+                            onClick={() => {
+                                setTotalQuestions(Math.min(Math.max(1, totalQuestions), maxQuestions));
+                                setStep('config');
+                            }}
                             disabled={selectedChapters.length === 0}
                             className="btn-primary"
                             style={{
@@ -206,7 +259,7 @@ export default function CustomiseTestPage() {
                             inputMode="numeric"
                             pattern="[0-9]*"
                             value={totalQuestions || ""}
-                            onChange={(e) => { const v = parseInt(e.target.value.replace(/[^0-9]/g, '')); setTotalQuestions(isNaN(v) ? 0 : v); }}
+                            onChange={(e) => { const v = parseInt(e.target.value.replace(/[^0-9]/g, '')); setTotalQuestions(isNaN(v) ? 0 : Math.min(maxQuestions, v)); }}
                             style={{
                                 ...typography.text,
                                 width: '100%',
@@ -218,6 +271,9 @@ export default function CustomiseTestPage() {
                                 fontSize: '16px',
                             }}
                         />
+                        <p style={{ ...typography.text, fontSize: '14px', color: 'var(--text-muted)', marginTop: '8px' }}>
+                            {availableQuestions} questions available for this selection. Up to {maxQuestions} per test.
+                        </p>
                     </div>
                     <div style={{ marginTop: '32px', display: 'flex', gap: '12px' }}>
                         <button
@@ -232,10 +288,13 @@ export default function CustomiseTestPage() {
                         </button>
                         <button
                             onClick={() => setStep('timer')}
+                            disabled={totalQuestions < 1}
                             className="btn-primary"
                             style={{
                                 ...typography.text,
                                 padding: '12px 24px',
+                                opacity: totalQuestions < 1 ? 0.4 : 1,
+                                cursor: totalQuestions < 1 ? 'not-allowed' : 'pointer',
                             }}
                         >
                             Next
@@ -259,7 +318,7 @@ export default function CustomiseTestPage() {
                             inputMode="numeric"
                             pattern="[0-9]*"
                             value={duration || ""}
-                            onChange={(e) => { const v = parseInt(e.target.value.replace(/[^0-9]/g, '')); setDuration(isNaN(v) ? 0 : v); }}
+                            onChange={(e) => { const v = parseInt(e.target.value.replace(/[^0-9]/g, '')); setDuration(isNaN(v) ? 0 : Math.min(180, v)); }}
                             style={{
                                 ...typography.text,
                                 width: '100%',
@@ -288,10 +347,13 @@ export default function CustomiseTestPage() {
                         </button>
                         <button
                             onClick={() => setStep('preview')}
+                            disabled={duration < 1}
                             className="btn-primary"
                             style={{
                                 ...typography.text,
                                 padding: '12px 24px',
+                                opacity: duration < 1 ? 0.4 : 1,
+                                cursor: duration < 1 ? 'not-allowed' : 'pointer',
                             }}
                         >
                             Next
@@ -308,10 +370,11 @@ export default function CustomiseTestPage() {
                     </h2>
                     <div style={{ ...typography.text, fontSize: '16px', lineHeight: '1.8' }}>
                         <p><strong>Subject:</strong> {subject}</p>
-                        <p><strong>Chapters:</strong> {selectedChapters.join(', ')}</p>
+                        <p><strong>Chapters:</strong> {chapterOptions.filter(ch => selectedChapters.includes(ch.id)).map(ch => ch.name).join(', ')}</p>
                         <p><strong>Total Questions:</strong> {totalQuestions}</p>
                         <p><strong>Duration:</strong> {duration} minutes</p>
                         <p><strong>Question Type:</strong> Multiple Choice (MCQ)</p>
+                        <p><strong>Source:</strong> Competency Test question banks</p>
                         <p><strong>Difficulty:</strong> CBSE Board Standard</p>
                     </div>
                     <div style={{ marginTop: '32px', display: 'flex', gap: '12px' }}>
@@ -331,8 +394,8 @@ export default function CustomiseTestPage() {
                             style={{
                                 ...typography.text,
                                 padding: '16px 32px',
-                                backgroundColor: createMutation.isPending ? 'var(--text-secondary)' : '#10B981',
-                                color: 'var(--text-primary)',
+                                backgroundColor: createMutation.isPending ? 'var(--text-secondary)' : 'var(--brand-green)',
+                                color: '#FFFFFF',
                                 border: 'none',
                                 borderRadius: '8px',
                                 cursor: createMutation.isPending ? 'wait' : 'pointer',
@@ -340,9 +403,12 @@ export default function CustomiseTestPage() {
                                 fontWeight: 600,
                             }}
                         >
-                            {createMutation.isPending ? 'Generating Questions...' : '▶ Start Test'}
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}><AppIcon name={createMutation.isPending ? 'hourglass' : 'play'} size={17} /> {createMutation.isPending ? 'Preparing your test...' : 'Start test'}</span>
                         </button>
                     </div>
+                    {creationError && (
+                        <p role="alert" style={{ ...typography.text, color: 'var(--status-red)', marginTop: '16px' }}>{creationError}</p>
+                    )}
                 </div>
             )}
 
@@ -468,7 +534,7 @@ export default function CustomiseTestPage() {
                                             fontWeight: 600,
                                         }}
                                     >
-                                        {submitMutation.isPending ? 'Submitting...' : '✓ Submit Test'}
+                                        {submitMutation.isPending ? 'Submitting...' : 'Submit test'}
                                     </button>
                                 )}
                             </div>
@@ -516,7 +582,7 @@ export default function CustomiseTestPage() {
             {step === 'results' && result && (
                 <div className="dashboard-card" style={{ padding: '48px', textAlign: 'center' }}>
                     <div style={{ fontSize: '64px', marginBottom: '16px' }}>
-                        {result.accuracy >= 75 ? '🎉' : result.accuracy >= 50 ? '👍' : '📚'}
+                        <AppIcon name={result.accuracy >= 75 ? 'award' : result.accuracy >= 50 ? 'check-circle' : 'book'} size={48} color="var(--brand-blue)" />
                     </div>
                     <h2 style={{ ...typography.display, fontSize: '32px', marginBottom: '24px' }}>
                         Test Completed!
@@ -569,10 +635,10 @@ export default function CustomiseTestPage() {
                             Overall Performance
                         </h3>
                         <div style={{ ...typography.text, fontSize: '16px', lineHeight: '1.8' }}>
-                            <p>✅ Correct: {result.correct}</p>
-                            <p>❌ Incorrect: {result.incorrect}</p>
+                            <p>Correct: {result.correct}</p>
+                            <p>Incorrect: {result.incorrect}</p>
                             <p>⊗ Unattempted: {result.unattempted}</p>
-                            <p>📊 Accuracy: {result.accuracy.toFixed(1)}%</p>
+                            <p>Accuracy: {result.accuracy.toFixed(1)}%</p>
                             <p>⏱ Time Management: {result.timeManagement}</p>
                         </div>
                     </div>
@@ -580,7 +646,7 @@ export default function CustomiseTestPage() {
                     {result.strongChapters.length > 0 && (
                         <div style={{ marginBottom: '32px' }}>
                             <h3 style={{ ...typography.text, fontSize: '18px', fontWeight: 600, marginBottom: '16px', color: '#10B981' }}>
-                                💪 Strong Chapters
+                                Strong chapters
                             </h3>
                             <ul style={{ ...typography.text, fontSize: '16px', listStyle: 'disc', paddingLeft: '24px' }}>
                                 {result.strongChapters.map((ch: string) => (
@@ -593,7 +659,7 @@ export default function CustomiseTestPage() {
                     {result.weakChapters.length > 0 && (
                         <div style={{ marginBottom: '32px' }}>
                             <h3 style={{ ...typography.text, fontSize: '18px', fontWeight: 600, marginBottom: '16px', color: '#EF4444' }}>
-                                📖 Needs More Practice
+                                Needs more practice
                             </h3>
                             <ul style={{ ...typography.text, fontSize: '16px', listStyle: 'disc', paddingLeft: '24px' }}>
                                 {result.weakChapters.map((ch: string) => (
@@ -684,7 +750,7 @@ export default function CustomiseTestPage() {
                                     borderLeft: '4px solid #08BD80',
                                 }}>
                                     <div style={{ ...typography.text, fontSize: '14px', fontWeight: 600, marginBottom: '8px', color: 'var(--brand-green)' }}>
-                                        💡 Explanation:
+                                        Explanation:
                                     </div>
                                     <p style={{ ...typography.text, fontSize: '14px', lineHeight: '1.6', color: 'var(--text-secondary)' }}>
                                         <FormatMathText text={q.explanation} />

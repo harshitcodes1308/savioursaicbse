@@ -16,7 +16,6 @@ import {
   BookOpen,
   BookMarked,
   Video,
-  Presentation,
   Timer,
   Calculator,
   Compass,
@@ -33,7 +32,6 @@ import {
 
 const ROUTE_FLAG_MAP: Partial<Record<string, keyof typeof FEATURE_FLAGS>> = {
   "/dashboard/study-flow": "studyFlow",
-  "/dashboard/webinar": "webinar",
   "/dashboard/video-lectures": "videoLectures",
   "/dashboard/ebooks": "ebooks",
   "/dashboard/planner": "smartPlanner",
@@ -92,7 +90,6 @@ const FREE_NAV_GROUPS: NavGroup[] = [
       { icon: Calendar, label: "Smart Planner",    href: "/dashboard/planner" },
       { icon: BookOpen, label: "Study Flow",       href: "/dashboard/study-flow" },
       { icon: Video, label: "Video Lectures",   href: "/dashboard/video-lectures" },
-      { icon: Presentation, label: "Live Webinar",     href: "/dashboard/webinar" },
       { icon: Trophy, label: "Competency Test",   href: "/dashboard/precision-practice" },
       { icon: Calculator, label: "Numerical Mastery", href: "/dashboard/numerical-mastery" },
       { icon: Compass, label: "Focus Mode",        href: "/dashboard/focus" },
@@ -121,7 +118,6 @@ const PAID_NAV_GROUPS: NavGroup[] = [
     label: "PLAN",
     items: [
       { icon: Calendar, label: "Smart Planner",   href: "/dashboard/planner" },
-      { icon: Presentation, label: "Live Webinar",    href: "/dashboard/webinar" },
     ],
   },
   {

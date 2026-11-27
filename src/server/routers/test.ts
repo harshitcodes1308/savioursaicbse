@@ -1,44 +1,49 @@
 import { z } from "zod";
+import { TRPCError } from "@trpc/server";
 import { createTRPCRouter, paidProcedure as protectedProcedure } from "../trpc";
-import { generateMCQs, evaluateTest } from "@/lib/test-generator";
+import { generateMCQs, evaluateTest, getCustomTestCatalog } from "@/lib/test-generator";
+
+/** Loads an attempt only if it belongs to the signed-in student. */
+async function ownAttempt(ctx: { prisma: typeof import("@/lib/prisma").prisma; user: { id: string } }, attemptId: string) {
+    const attempt = await ctx.prisma.testAttempt.findUnique({ where: { id: attemptId }, include: { result: true } });
+    if (!attempt || attempt.studentId !== ctx.user.id) {
+        throw new TRPCError({ code: "NOT_FOUND", message: "Test not found" });
+    }
+    return attempt;
+}
 
 export const testRouter = createTRPCRouter({
+    /** Subjects and chapters that have Competency-bank questions. */
+    getCatalog: protectedProcedure.query(() => getCustomTestCatalog()),
+
     /**
-     * Create new test with AI-generated MCQs
+     * Create a test from the Competency question banks (no AI call).
      */
     createTest: protectedProcedure
         .input(z.object({
-            subject: z.string(),
-            chapters: z.array(z.string()),
-            totalQuestions: z.number(),
-            duration: z.number(),
+            subject: z.string().min(1).max(80),
+            chapters: z.array(z.string().min(1).max(160)).min(1).max(40),
+            totalQuestions: z.number().int().min(1).max(50),
+            duration: z.number().int().min(1).max(180),
         }))
         .mutation(async ({ ctx, input }) => {
-            // Generate MCQs
-            const questions = await generateMCQs({
-                subject: input.subject,
-                chapters: input.chapters,
-                count: input.totalQuestions,
-            });
+            let questions;
+            try {
+                questions = await generateMCQs({
+                    subject: input.subject,
+                    chapters: input.chapters,
+                    count: input.totalQuestions,
+                });
+            } catch (error) {
+                throw new TRPCError({ code: "BAD_REQUEST", message: error instanceof Error ? error.message : "Could not build this test" });
+            }
 
-            // Log AI usage (Bypass rate limit)
-            await ctx.prisma.aiUsageLog.create({
-                data: {
-                    userId: ctx.user.id,
-                    feature: "FLASHCARD_GENERATION",
-                    tokens: input.totalQuestions * 150, // Estimate
-                    cost: 0,
-                    metadata: { subject: input.subject, count: input.totalQuestions },
-                },
-            });
-
-            // Create test attempt
             const attempt = await ctx.prisma.testAttempt.create({
                 data: {
                     studentId: ctx.user.id,
                     subject: input.subject,
                     chapters: input.chapters,
-                    totalQuestions: input.totalQuestions,
+                    totalQuestions: questions.length,
                     duration: input.duration,
                     questions: questions as any,
                     answers: {},
@@ -55,10 +60,7 @@ export const testRouter = createTRPCRouter({
     getAttempt: protectedProcedure
         .input(z.object({ attemptId: z.string() }))
         .query(async ({ ctx, input }) => {
-            return await ctx.prisma.testAttempt.findUnique({
-                where: { id: input.attemptId },
-                include: { result: true },
-            });
+            return ownAttempt(ctx, input.attemptId);
         }),
 
     /**
@@ -71,11 +73,10 @@ export const testRouter = createTRPCRouter({
             answer: z.number(),
         }))
         .mutation(async ({ ctx, input }) => {
-            const attempt = await ctx.prisma.testAttempt.findUnique({
-                where: { id: input.attemptId },
-            });
+            const attempt = await ownAttempt(ctx, input.attemptId);
+            if (attempt.status !== "IN_PROGRESS") return { success: false };
 
-            const answers = (attempt?.answers as Record<string, number>) || {};
+            const answers = (attempt.answers as Record<string, number>) || {};
             answers[input.questionId] = input.answer;
 
             await ctx.prisma.testAttempt.update({
@@ -96,11 +97,9 @@ export const testRouter = createTRPCRouter({
             marked: z.boolean(),
         }))
         .mutation(async ({ ctx, input }) => {
-            const attempt = await ctx.prisma.testAttempt.findUnique({
-                where: { id: input.attemptId },
-            });
+            const attempt = await ownAttempt(ctx, input.attemptId);
 
-            let marked = (attempt?.markedReview as string[]) || [];
+            let marked = (attempt.markedReview as string[]) || [];
 
             if (input.marked) {
                 if (!marked.includes(input.questionId)) {
@@ -124,11 +123,8 @@ export const testRouter = createTRPCRouter({
     submitTest: protectedProcedure
         .input(z.object({ attemptId: z.string() }))
         .mutation(async ({ ctx, input }) => {
-            const attempt = await ctx.prisma.testAttempt.findUnique({
-                where: { id: input.attemptId },
-            });
-
-            if (!attempt) throw new Error("Test not found");
+            const attempt = await ownAttempt(ctx, input.attemptId);
+            if (attempt.result) return attempt.result;
 
             const questions = attempt.questions as any[];
             const answers = (attempt.answers as Record<string, number>) || {};

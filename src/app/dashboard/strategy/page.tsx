@@ -4,7 +4,7 @@ import { useState } from "react";
 import { trpc } from "@/lib/trpc/client";
 import { typography } from "@/lib/typography";
 import ReactMarkdown from "react-markdown";
-import { ChevronRight, ChevronLeft, Brain, RotateCcw, Copy } from "lucide-react";
+import { ChevronRight, ChevronLeft, Brain, RotateCcw, Copy, ShieldAlert, Target } from "lucide-react";
 import { GenerationLoader } from "@/components/ui/GenerationLoader";
 import { useResponsive } from "@/hooks/useResponsive";
 
@@ -40,10 +40,8 @@ const INITIAL_DATA: StrategyData = {
 };
 
 const SUBJECT_LIST = [
-    "Mathematics", "Physics", "Chemistry", "Biology",
-    "History & Civics", "Geography",
-    "English Language", "English Literature",
-    "Computer Applications", "Commercial Studies", "Economics", "Art"
+    "Mathematics", "Science", "Social Science", "English",
+    "Hindi", "Information Technology", "Artificial Intelligence",
 ];
 
 const MODES = [
@@ -100,12 +98,12 @@ export default function StrategyPage() {
                         <h1 style={{ ...typography.display, fontSize: '32px', marginBottom: '24px' }}>
                             AI Strategy Planner
                         </h1>
-                        <p style={{ ...typography.text, fontSize: '18px', color: 'var(--text-muted)', marginBottom: '32px' }}>
+                        <p style={{ ...typography.text, fontSize: '18px', color: 'var(--text-secondary)', marginBottom: '32px' }}>
                             Stop guessing. Let our AI analyze your schedule, strengths, and goals to build the perfect exam battle plan.
                         </p>
                         <button
                             onClick={nextStep}
-                            className="btn-primary"
+                            className="btn-gold"
                             style={{
                                 ...typography.text,
                                 padding: '16px 32px',
@@ -139,9 +137,9 @@ export default function StrategyPage() {
                                         style={{
                                             ...typography.text,
                                             padding: '24px',
-                                            backgroundColor: isSelected ? 'rgba(0, 212, 255, 0.15)' : 'rgba(26, 26, 29, 0.6)',
-                                            color: isSelected ? 'var(--brand-green)' : 'var(--text-primary)',
-                                            border: isSelected ? '1px solid rgba(0, 212, 255, 0.5)' : '1px solid rgba(55, 65, 81, 0.5)',
+                                            backgroundColor: isSelected ? 'rgba(45,129,247, 0.15)' : 'rgba(26, 26, 29, 0.6)',
+                                            color: isSelected ? '#2D81F7' : 'var(--text-primary)',
+                                            border: isSelected ? '1px solid rgba(45,129,247, 0.5)' : '1px solid var(--border)',
                                             borderRadius: '12px',
                                             cursor: 'pointer',
                                             fontSize: '16px',
@@ -166,7 +164,7 @@ export default function StrategyPage() {
                             <button
                                 onClick={nextStep}
                                 disabled={data.subjects.length === 0}
-                                className="btn-primary"
+                                className="btn-gold"
                                 style={{
                                     ...typography.text,
                                     padding: '12px 24px',
@@ -186,7 +184,7 @@ export default function StrategyPage() {
                         <h2 style={{ ...typography.display, fontSize: '24px', marginBottom: '16px' }}>
                             Categorize your subjects:
                         </h2>
-                        <p style={{ ...typography.text, color: 'var(--text-muted)', marginBottom: '24px' }}>
+                        <p style={{ ...typography.text, color: 'var(--text-secondary)', marginBottom: '24px' }}>
                             Select the relevant subjects for each category.
                         </p>
 
@@ -194,7 +192,7 @@ export default function StrategyPage() {
                             {/* Weaknesses */}
                             <div>
                                 <h3 style={{ ...typography.text, fontSize: '18px', fontWeight: 600, marginBottom: '16px', color: '#EF4444' }}>
-                                    🛡️ Needs Improvement
+                                    <ShieldAlert size={18} style={{ verticalAlign: 'text-bottom', marginRight: 7 }} />Needs Improvement
                                 </h3>
                                 <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                                     {data.subjects.map(sub => {
@@ -213,9 +211,9 @@ export default function StrategyPage() {
                                                 style={{
                                                     ...typography.text,
                                                     padding: '16px',
-                                                    backgroundColor: isSelected ? '#EF4444' : 'var(--bg-surface)',
-                                                    border: isSelected ? 'none' : '1px solid var(--border)',
-                                                    color: 'var(--text-primary)',
+                                                    backgroundColor: isSelected ? '#EF4444' : '#1A1A1D',
+                                                    border: isSelected ? 'none' : '1px solid #374151',
+                                                    color: 'white',
                                                     borderRadius: '8px',
                                                     cursor: 'pointer',
                                                     textAlign: 'left'
@@ -231,7 +229,7 @@ export default function StrategyPage() {
                             {/* Strengths */}
                             <div>
                                 <h3 style={{ ...typography.text, fontSize: '18px', fontWeight: 600, marginBottom: '16px', color: '#10B981' }}>
-                                    🎯 Strong Subjects
+                                    <Target size={18} style={{ verticalAlign: 'text-bottom', marginRight: 7 }} />Strong Subjects
                                 </h3>
                                 <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                                     {data.subjects.map(sub => {
@@ -250,9 +248,9 @@ export default function StrategyPage() {
                                                 style={{
                                                     ...typography.text,
                                                     padding: '16px',
-                                                    backgroundColor: isSelected ? '#10B981' : 'var(--bg-surface)',
-                                                    border: isSelected ? 'none' : '1px solid var(--border)',
-                                                    color: 'var(--text-primary)',
+                                                    backgroundColor: isSelected ? '#10B981' : '#1A1A1D',
+                                                    border: isSelected ? 'none' : '1px solid #374151',
+                                                    color: 'white',
                                                     borderRadius: '8px',
                                                     cursor: 'pointer',
                                                     textAlign: 'left'
@@ -276,7 +274,7 @@ export default function StrategyPage() {
                             </button>
                             <button
                                 onClick={nextStep}
-                                className="btn-primary"
+                                className="btn-gold"
                                 style={{ ...typography.text, padding: '12px 24px' }}
                             >
                                 Next
@@ -297,13 +295,13 @@ export default function StrategyPage() {
                                 <input
                                     value={data.goals.examName}
                                     onChange={(e) => updateData({ goals: { ...data.goals, examName: e.target.value } })}
-                                    placeholder="e.g. CBSE Boards 2026"
+                                    placeholder="e.g. CBSE Boards 2024"
                                     style={{
                                         ...typography.text,
                                         width: '100%',
                                         padding: '12px',
                                         backgroundColor: 'var(--bg-surface)',
-                                        border: '1px solid var(--border)',
+                                        border: '1px solid #374151',
                                         borderRadius: '8px',
                                         color: 'var(--text-primary)',
                                         fontSize: '16px',
@@ -321,7 +319,7 @@ export default function StrategyPage() {
                                         width: '100%',
                                         padding: '12px',
                                         backgroundColor: 'var(--bg-surface)',
-                                        border: '1px solid var(--border)',
+                                        border: '1px solid #374151',
                                         borderRadius: '8px',
                                         color: 'var(--text-primary)',
                                         fontSize: '16px',
@@ -339,7 +337,7 @@ export default function StrategyPage() {
                                         width: '100%',
                                         padding: '12px',
                                         backgroundColor: 'var(--bg-surface)',
-                                        border: '1px solid var(--border)',
+                                        border: '1px solid #374151',
                                         borderRadius: '8px',
                                         color: 'var(--text-primary)',
                                         fontSize: '16px',
@@ -349,7 +347,7 @@ export default function StrategyPage() {
                         </div>
                         <div style={{ marginTop: '32px', display: 'flex', gap: '12px' }}>
                             <button onClick={prevStep} className="btn-ghost" style={{ ...typography.text, padding: '12px 24px' }}>Back</button>
-                            <button onClick={nextStep} className="btn-primary" style={{ ...typography.text, padding: '12px 24px' }}>Next</button>
+                            <button onClick={nextStep} className="btn-gold" style={{ ...typography.text, padding: '12px 24px' }}>Next</button>
                         </div>
                     </div>
                 );
@@ -363,30 +361,30 @@ export default function StrategyPage() {
                         <div style={{ maxWidth: '600px', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
                             <div>
                                 <label style={{ ...typography.text, display: 'block', marginBottom: '8px' }}>Wake Up Time</label>
-                                <input type="time" value={data.schedule.wakeUpTime} onChange={e => updateData({ schedule: { ...data.schedule, wakeUpTime: e.target.value } })} style={{ ...typography.text, width: '100%', padding: '12px', backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border)', borderRadius: '8px', color: 'var(--text-primary)', fontSize: '16px' }} />
+                                <input type="time" value={data.schedule.wakeUpTime} onChange={e => updateData({ schedule: { ...data.schedule, wakeUpTime: e.target.value } })} style={{ ...typography.text, width: '100%', padding: '12px', backgroundColor: 'var(--bg-surface)', border: '1px solid #374151', borderRadius: '8px', color: 'var(--text-primary)', fontSize: '16px' }} />
                             </div>
                             <div>
                                 <label style={{ ...typography.text, display: 'block', marginBottom: '8px' }}>Sleep Time</label>
-                                <input type="time" value={data.schedule.sleepTime} onChange={e => updateData({ schedule: { ...data.schedule, sleepTime: e.target.value } })} style={{ ...typography.text, width: '100%', padding: '12px', backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border)', borderRadius: '8px', color: 'var(--text-primary)', fontSize: '16px' }} />
+                                <input type="time" value={data.schedule.sleepTime} onChange={e => updateData({ schedule: { ...data.schedule, sleepTime: e.target.value } })} style={{ ...typography.text, width: '100%', padding: '12px', backgroundColor: 'var(--bg-surface)', border: '1px solid #374151', borderRadius: '8px', color: 'var(--text-primary)', fontSize: '16px' }} />
                             </div>
                         </div>
                         <div style={{ maxWidth: '600px', marginTop: '16px' }}>
                             <div style={{ marginBottom: '16px' }}>
                                 <label style={{ ...typography.text, display: 'block', marginBottom: '8px' }}>School Hours</label>
-                                <input value={data.schedule.schoolHours} onChange={(e) => updateData({ schedule: { ...data.schedule, schoolHours: e.target.value } })} placeholder="e.g. 08:00 - 14:00" style={{ ...typography.text, width: '100%', padding: '12px', backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border)', borderRadius: '8px', color: 'var(--text-primary)', fontSize: '16px' }} />
+                                <input value={data.schedule.schoolHours} onChange={(e) => updateData({ schedule: { ...data.schedule, schoolHours: e.target.value } })} placeholder="e.g. 08:00 - 14:00" style={{ ...typography.text, width: '100%', padding: '12px', backgroundColor: 'var(--bg-surface)', border: '1px solid #374151', borderRadius: '8px', color: 'var(--text-primary)', fontSize: '16px' }} />
                             </div>
                             <div style={{ marginBottom: '16px' }}>
                                 <label style={{ ...typography.text, display: 'block', marginBottom: '8px' }}>Tuition Hours</label>
-                                <input value={data.schedule.tuitionHours} onChange={(e) => updateData({ schedule: { ...data.schedule, tuitionHours: e.target.value } })} placeholder="e.g. 17:00 - 19:00" style={{ ...typography.text, width: '100%', padding: '12px', backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border)', borderRadius: '8px', color: 'var(--text-primary)', fontSize: '16px' }} />
+                                <input value={data.schedule.tuitionHours} onChange={(e) => updateData({ schedule: { ...data.schedule, tuitionHours: e.target.value } })} placeholder="e.g. 17:00 - 19:00" style={{ ...typography.text, width: '100%', padding: '12px', backgroundColor: 'var(--bg-surface)', border: '1px solid #374151', borderRadius: '8px', color: 'var(--text-primary)', fontSize: '16px' }} />
                             </div>
                             <div style={{ marginBottom: '16px' }}>
                                 <label style={{ ...typography.text, display: 'block', marginBottom: '8px' }}>Self Study Goal</label>
-                                <input value={data.schedule.selfStudyHours} onChange={(e) => updateData({ schedule: { ...data.schedule, selfStudyHours: e.target.value } })} placeholder="e.g. 3 hours" style={{ ...typography.text, width: '100%', padding: '12px', backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border)', borderRadius: '8px', color: 'var(--text-primary)', fontSize: '16px' }} />
+                                <input value={data.schedule.selfStudyHours} onChange={(e) => updateData({ schedule: { ...data.schedule, selfStudyHours: e.target.value } })} placeholder="e.g. 3 hours" style={{ ...typography.text, width: '100%', padding: '12px', backgroundColor: 'var(--bg-surface)', border: '1px solid #374151', borderRadius: '8px', color: 'var(--text-primary)', fontSize: '16px' }} />
                             </div>
                         </div>
                         <div style={{ marginTop: '32px', display: 'flex', gap: '12px' }}>
                             <button onClick={prevStep} className="btn-ghost" style={{ ...typography.text, padding: '12px 24px' }}>Back</button>
-                            <button onClick={nextStep} className="btn-primary" style={{ ...typography.text, padding: '12px 24px' }}>Next</button>
+                            <button onClick={nextStep} className="btn-gold" style={{ ...typography.text, padding: '12px 24px' }}>Next</button>
                         </div>
                     </div>
                 );
@@ -405,9 +403,9 @@ export default function StrategyPage() {
                                     style={{
                                         ...typography.text,
                                         padding: '24px',
-                                        backgroundColor: data.mode === mode.id ? 'rgba(0, 212, 255, 0.15)' : 'rgba(26, 26, 29, 0.6)',
-                                        color: data.mode === mode.id ? 'var(--brand-green)' : 'var(--text-primary)',
-                                        border: data.mode === mode.id ? '1px solid rgba(0, 212, 255, 0.5)' : '1px solid rgba(55, 65, 81, 0.5)',
+                                        backgroundColor: data.mode === mode.id ? 'rgba(45,129,247, 0.15)' : 'rgba(26, 26, 29, 0.6)',
+                                        color: data.mode === mode.id ? '#2D81F7' : 'var(--text-primary)',
+                                        border: data.mode === mode.id ? '1px solid rgba(45,129,247, 0.5)' : '1px solid var(--border)',
                                         borderRadius: '12px',
                                         cursor: 'pointer',
                                         textAlign: 'left',
@@ -416,7 +414,7 @@ export default function StrategyPage() {
                                     }}
                                 >
                                     <div style={{ fontSize: '18px', fontWeight: 'bold', marginBottom: '8px' }}>{mode.title}</div>
-                                    <div style={{ fontSize: '14px', color: data.mode === mode.id ? '#E5E7EB' : 'var(--text-muted)' }}>{mode.desc}</div>
+                                    <div style={{ fontSize: '14px', color: data.mode === mode.id ? 'var(--text-primary)' : 'var(--text-secondary)' }}>{mode.desc}</div>
                                 </button>
                             ))}
                         </div>
@@ -427,8 +425,8 @@ export default function StrategyPage() {
                                 ...typography.text,
                                 marginTop: '32px',
                                 padding: '16px 32px',
-                                backgroundColor: generateMutation.isPending ? 'var(--text-secondary)' : '#10B981',
-                                color: 'var(--text-primary)',
+                                backgroundColor: generateMutation.isPending ? '#4B5563' : '#10B981',
+                                color: '#FFF',
                                 border: 'none',
                                 borderRadius: '8px',
                                 cursor: generateMutation.isPending ? 'wait' : 'pointer',
@@ -447,7 +445,7 @@ export default function StrategyPage() {
                     <div className="dashboard-card" style={{ padding: isMobile ? '20px' : '48px' }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: isMobile ? 'flex-start' : 'center', marginBottom: '32px', flexDirection: isMobile ? 'column' : 'row', gap: isMobile ? 12 : 0 }}>
                             <h2 style={{ ...typography.display, fontSize: '32px', display: 'flex', alignItems: 'center', gap: '12px' }}>
-                                <Brain style={{ color: 'var(--brand-green)' }} /> Your Strategy
+                                <Brain style={{ color: '#2D81F7' }} /> Your Strategy
                             </h2>
                             <div style={{ display: 'flex', gap: '12px' }}>
                                 <button
@@ -459,7 +457,7 @@ export default function StrategyPage() {
                                 </button>
                                 <button
                                     onClick={() => navigator.clipboard.writeText(generatedStrategy || "")}
-                                    className="btn-primary"
+                                    className="btn-gold"
                                     style={{ ...typography.text, padding: '12px 24px', display: 'flex', alignItems: 'center', gap: '8px' }}
                                 >
                                     <Copy size={16} /> Copy
@@ -470,8 +468,8 @@ export default function StrategyPage() {
                         <div style={{ ...typography.text, fontSize: '16px', lineHeight: '1.8', color: 'var(--text-secondary)' }}>
                             <ReactMarkdown
                                 components={{
-                                    h1: ({ node, ...props }) => <h1 style={{ ...typography.display, fontSize: '28px', marginTop: '32px', marginBottom: '16px', color: 'var(--text-primary)', borderBottom: '1px solid var(--border)', paddingBottom: '8px' }} {...props} />,
-                                    h2: ({ node, ...props }) => <h2 style={{ ...typography.display, fontSize: '22px', marginTop: '24px', marginBottom: '12px', color: '#2D81F7' }} {...props} />,
+                                    h1: ({ node, ...props }) => <h1 style={{ ...typography.display, fontSize: '28px', marginTop: '32px', marginBottom: '16px', color: 'var(--text-primary)', borderBottom: '1px solid #374151', paddingBottom: '8px' }} {...props} />,
+                                    h2: ({ node, ...props }) => <h2 style={{ ...typography.display, fontSize: '22px', marginTop: '24px', marginBottom: '12px', color: '#5B9DF9' }} {...props} />,
                                     ul: ({ node, ...props }) => <ul style={{ listStyle: 'disc', paddingLeft: '24px', marginBottom: '16px' }} {...props} />,
                                     li: ({ node, ...props }) => <li style={{ marginBottom: '8px' }} {...props} />,
                                     strong: ({ node, ...props }) => <strong style={{ color: 'var(--text-primary)', fontWeight: 600 }} {...props} />,

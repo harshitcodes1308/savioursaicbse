@@ -3,8 +3,9 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useResponsive } from "@/hooks/useResponsive";
-import { STUDY_FLOW_DATA, SUBJECT_META, SUBJECT_KEYS, COMING_SOON_SUBJECTS } from "@/data/studyFlowData";
+import { STUDY_FLOW_DATA, SUBJECT_META, SUBJECT_KEYS } from "@/data/studyFlowData";
 import type { SubjectKey } from "@/data/studyFlowData";
+import { AppIcon } from "@/components/ui/AppIcon";
 
 const PROGRESS_KEY = "study-flow-progress";
 
@@ -51,7 +52,6 @@ export default function StudyFlowSubjectsPage() {
       <style>{`
         @keyframes sfFadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
         @keyframes sfPulse { 0%,100% { opacity: 0.5; } 50% { opacity: 1; } }
-        @keyframes sfGlow { 0%,100% { box-shadow: 0 0 0 rgba(45,129,247,0); } 50% { box-shadow: 0 0 20px rgba(45,129,247,0.1); } }
       `}</style>
 
       <div style={{ maxWidth: 1000, margin: "0 auto" }}>
@@ -69,7 +69,7 @@ export default function StudyFlowSubjectsPage() {
           <div style={{
             fontFamily: "var(--font-tagline)", fontSize: isMobile ? 13 : 15,
             fontStyle: "italic", color: "rgba(180,175,200,0.7)", marginTop: 10,
-            textShadow: "0 0 16px rgba(45,129,247,0.1)",
+            textShadow: "none",
           }}>Watch. Revise. Practice. Repeat until mastery.</div>
         </div>
 
@@ -104,19 +104,12 @@ export default function StudyFlowSubjectsPage() {
                   boxShadow: isHovered ? `0 12px 40px -8px ${meta.color}15` : "none",
                 }}
               >
-                {/* Glow orb */}
-                <div style={{
-                  position: "absolute", top: -20, right: -20,
-                  width: 80, height: 80, borderRadius: "50%",
-                  background: meta.color, opacity: isHovered ? 0.1 : 0.04,
-                  filter: "blur(24px)", transition: "opacity 0.3s ease",
-                }} />
 
                 <div style={{ position: "relative", zIndex: 1 }}>
                   {/* Icon */}
                   <div style={{
                     fontSize: isMobile ? 28 : 36, marginBottom: isMobile ? 10 : 16, lineHeight: 1,
-                  }}>{meta.icon}</div>
+                  }}><AppIcon name="book" size={isMobile ? 19 : 23} color={meta.color} /></div>
 
                   {/* Subject name */}
                   <div style={{
@@ -162,7 +155,6 @@ export default function StudyFlowSubjectsPage() {
             );
           })}
 
-          {/* Removed Coming Soon subjects */}
         </div>
       </div>
     </div>

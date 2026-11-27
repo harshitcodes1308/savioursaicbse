@@ -7,7 +7,6 @@
  */
 export const FEATURE_FLAGS = {
   // ── LIVE on launch ──────────────────────────────────────────
-  webinar: true,
   videoLectures: false,
   smartPlanner: true,
   customiseTest: true,

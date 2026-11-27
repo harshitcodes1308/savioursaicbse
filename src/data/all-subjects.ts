@@ -28,7 +28,7 @@ export const SUBJECTS: PrecisionSubject[] = [
   {
     id: "Science",
     name: "Science",
-    icon: "🔬",
+    icon: "flask",
     color: "#10B981",
     chapters: [
       // Physics chapters (5)
@@ -52,7 +52,7 @@ export const SUBJECTS: PrecisionSubject[] = [
   {
     id: "Mathematics Basic",
     name: "Mathematics Basic",
-    icon: "🔢",
+    icon: "calculator",
     color: "#3B82F6",
     chapters: [
       { id: "Real Numbers", name: "Real Numbers" },
@@ -74,7 +74,7 @@ export const SUBJECTS: PrecisionSubject[] = [
   {
     id: "Mathematics Standard",
     name: "Mathematics Standard",
-    icon: "📐",
+    icon: "calculator",
     color: "#8B5CF6",
     chapters: [
       { id: "Real Numbers", name: "Real Numbers" },
@@ -96,7 +96,7 @@ export const SUBJECTS: PrecisionSubject[] = [
   {
     id: "Social Science",
     name: "Social Science",
-    icon: "🌍",
+    icon: "globe",
     color: "#EF4444",
     chapters: [
       // History
@@ -131,7 +131,7 @@ export const SUBJECTS: PrecisionSubject[] = [
   {
     id: "English",
     name: "English",
-    icon: "📖",
+    icon: "book",
     color: "#EC4899",
     chapters: [
       { id: "A Letter to God", name: "A Letter to God" },
@@ -174,7 +174,7 @@ export const SUBJECTS: PrecisionSubject[] = [
   {
     id: "Information Technology",
     name: "Information Technology",
-    icon: "💻",
+    icon: "database",
     color: "#6366F1",
     chapters: [
       { id: "Digital Documentation (Writer)", name: "Digital Documentation (Writer)" },
@@ -186,7 +186,7 @@ export const SUBJECTS: PrecisionSubject[] = [
   {
     id: "Artificial Intelligence",
     name: "Artificial Intelligence",
-    icon: "🤖",
+    icon: "brain",
     color: "#F59E0B",
     chapters: [
       { id: "Revisiting AI Project Cycle & Ethical Frameworks for AI", name: "Revisiting AI Project Cycle & Ethical Frameworks for AI" },

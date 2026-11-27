@@ -20,7 +20,6 @@ export const LOCKED_ROUTES = [
 export const FREE_ROUTES = [
     "/dashboard",
     "/dashboard/planner",
-    "/dashboard/webinar",
     "/dashboard/video-lectures",
     "/dashboard/study-flow",
     "/dashboard/subjects",

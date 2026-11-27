@@ -6,10 +6,11 @@ import { useResponsive } from "@/hooks/useResponsive";
 import { STUDY_FLOW_DATA, SUBJECT_META } from "@/data/studyFlowData";
 import type { SubjectKey, StudyFlowQuestion } from "@/data/studyFlowData";
 import { FEATURE_FLAGS } from "@/lib/featureFlags";
+import { AppIcon, type AppIconName } from "@/components/ui/AppIcon";
 
 const PROGRESS_KEY = "study-flow-progress";
 const STEPS = ["Watch", "Revise", "Practice"] as const;
-const STEP_ICONS = ["▶", "📖", "✏️"];
+const STEP_ICONS: AppIconName[] = ["play", "book", "pen"];
 
 function getProgress(): Record<string, { step: number; completed: boolean }> {
   try { return JSON.parse(localStorage.getItem(PROGRESS_KEY) || "{}"); }
@@ -61,7 +62,7 @@ function StepBar({ current, isMobile }: { current: number; isMobile: boolean }) 
               <span style={{
                 fontSize: isMobile ? 12 : 14,
                 filter: done || active ? "none" : "grayscale(1) opacity(0.4)",
-              }}>{done ? "✓" : STEP_ICONS[i]}</span>
+              }}>{done ? <AppIcon name="check" size={13} /> : <AppIcon name={STEP_ICONS[i]} size={13} />}</span>
               <span style={{
                 fontFamily: "var(--font-body)", fontSize: isMobile ? 10 : 12,
                 fontWeight: active ? 700 : 500,
@@ -174,27 +175,14 @@ export default function ChapterFlowPage() {
     setYtQuery(q);
     setYtLoading(true);
     fetch(`/api/youtube-search?q=${encodeURIComponent(q)}`)
-      .then(async r => {
-        const d = await r.json();
-        if (!r.ok) throw new Error(d.error || "Search failed");
-        return d;
-      })
+      .then(r => r.json())
       .then(d => {
-        const vids = d.videos ?? [];
-        setYtResults(vids);
+        setYtResults(d.videos ?? []);
         setYtCreatorChannelId(d.creatorChannelId ?? null);
         setYtCreatorName(d.creatorName ?? null);
-        if (vids.length > 0) {
-          const creatorId = d.creatorChannelId;
-          const boosted = vids.find((v: any) => v.channelId === creatorId);
-          setActiveVideoId(boosted ? boosted.videoId : vids[0].videoId);
-        }
         ytFetchedRef.current = true;
       })
-      .catch(e => {
-        console.error(e);
-        setYtError(e.message || "Search failed. Try again.");
-      })
+      .catch(() => setYtError("Search failed. Try again."))
       .finally(() => setYtLoading(false));
   }, [chapter, mounted, step]);
 
@@ -252,6 +240,7 @@ export default function ChapterFlowPage() {
     );
   }
 
+
   const goToStep = (s: number) => {
     setStep(s);
     saveProgress(progressKey, s + 1, false);
@@ -279,12 +268,11 @@ export default function ChapterFlowPage() {
           @keyframes sfConfetti2 { 0% { transform: translateY(0) rotate(0); opacity: 1; } 100% { transform: translateY(-60px) translateX(40px) rotate(180deg); opacity: 0; } }
           @keyframes sfConfetti3 { 0% { transform: translateY(0) rotate(0); opacity: 1; } 100% { transform: translateY(-70px) translateX(-35px) rotate(270deg); opacity: 0; } }
           @keyframes sfSlideUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
-          @keyframes sfGoldPulse { 0%,100% { box-shadow: 0 0 0 rgba(45,129,247,0); } 50% { box-shadow: 0 0 40px rgba(45,129,247,0.2); } }
         `}</style>
 
         <div style={{ textAlign: "center", maxWidth: 480, position: "relative" }}>
           {/* Confetti particles */}
-          {["var(--brand-green)", "#3ECF8E", "#FB923C", "#A78BFA", "#F87171", "#60A5FA"].map((c, i) => (
+          {["#2D81F7", "#3ECF8E", "#FB923C", "#A78BFA", "#F87171", "#60A5FA"].map((c, i) => (
             <div key={i} style={{
               position: "absolute",
               top: "40%", left: `${20 + i * 12}%`,
@@ -300,7 +288,7 @@ export default function ChapterFlowPage() {
             background: "var(--accent-gold-glow)",
             border: "2px solid var(--accent-gold)",
             display: "flex", alignItems: "center", justifyContent: "center",
-            animation: "sfCheckPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both, sfGoldPulse 2s ease-in-out infinite",
+            animation: "sfCheckPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both",
           }}>
             <span style={{ fontSize: 40, color: "var(--accent-gold)" }}>✓</span>
           </div>
@@ -320,7 +308,7 @@ export default function ChapterFlowPage() {
             fontFamily: "var(--font-tagline)", fontSize: 14, fontStyle: "italic",
             color: "rgba(180,175,200,0.7)", marginBottom: 32,
             animation: "sfSlideUp 0.5s ease-out 0.5s both",
-            textShadow: "0 0 12px rgba(45,129,247,0.1)",
+            textShadow: "none",
           }}>One more chapter conquered. Keep going.</div>
 
           <div style={{
@@ -348,7 +336,7 @@ export default function ChapterFlowPage() {
                 }}
                 style={{
                   fontFamily: "var(--font-body)", fontSize: 13, fontWeight: 700,
-                  color: "#0A0A0F", background: "var(--accent-gold)",
+                  color: "#FFFFFF", background: "var(--accent-gold)",
                   border: "none", borderRadius: 10,
                   padding: "12px 24px", cursor: "pointer", transition: "all 0.2s ease",
                   letterSpacing: "0.02em",
@@ -390,7 +378,7 @@ export default function ChapterFlowPage() {
           }}>{chapter.title}</div>
           <div style={{
             fontFamily: "var(--font-body)", fontSize: 11, color: meta.color,
-          }}>{meta.icon} {meta.label} · Chapter {chapterIdx + 1}</div>
+          }}><span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><AppIcon name="book" size={13} />{meta.label} · Chapter {chapterIdx + 1}</span></div>
         </div>
       </div>
 
@@ -420,7 +408,7 @@ export default function ChapterFlowPage() {
                       position: "relative", paddingBottom: "56.25%", height: 0,
                       borderRadius: 14, overflow: "hidden",
                       border: "1.5px solid var(--accent-gold-border)",
-                      boxShadow: "0 0 32px rgba(45,129,247,0.15)",
+                      boxShadow: "none",
                     }}>
                       <iframe
                         key={activeVideoId}
@@ -535,7 +523,7 @@ export default function ChapterFlowPage() {
                                 background: "rgba(45,129,247,0.4)",
                                 display: "flex", alignItems: "center", justifyContent: "center",
                               }}>
-                                <span style={{ fontSize: 18, color: "#fff" }}>▶</span>
+                                <AppIcon name="play" size={18} color="#fff" />
                               </div>
                             )}
                           </div>
@@ -547,7 +535,7 @@ export default function ChapterFlowPage() {
                                 color: "#22c55e", letterSpacing: "0.08em", textTransform: "uppercase",
                                 marginBottom: 4,
                               }}>
-                                ★ Recommended by {ytCreatorName}
+                                <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><AppIcon name="star" size={11} /> Recommended by {ytCreatorName}</span>
                               </div>
                             )}
                             <div style={{
@@ -591,7 +579,7 @@ export default function ChapterFlowPage() {
               style={{
                 width: "100%", padding: "14px 24px",
                 fontFamily: "var(--font-body)", fontSize: 14, fontWeight: 700,
-                color: "#0A0A0F", background: "var(--accent-gold)",
+                color: "#FFFFFF", background: "var(--accent-gold)",
                 border: "none", borderRadius: 12, cursor: "pointer",
                 letterSpacing: "0.02em", transition: "all 0.2s ease",
                 marginTop: FEATURE_FLAGS.youtubeDiscovery ? 0 : 24,
@@ -671,7 +659,7 @@ export default function ChapterFlowPage() {
                 style={{
                   flex: 1, padding: "14px 24px",
                   fontFamily: "var(--font-body)", fontSize: 14, fontWeight: 700,
-                  color: "#0A0A0F", background: "var(--accent-gold)",
+                  color: "#FFFFFF", background: "var(--accent-gold)",
                   border: "none", borderRadius: 12, cursor: "pointer",
                   letterSpacing: "0.02em",
                 }}
@@ -721,7 +709,7 @@ export default function ChapterFlowPage() {
                 style={{
                   flex: 1, padding: "14px 24px",
                   fontFamily: "var(--font-body)", fontSize: 14, fontWeight: 700,
-                  color: "#0A0A0F", background: "#3ECF8E",
+                  color: "#FFFFFF", background: "#3ECF8E",
                   border: "none", borderRadius: 12, cursor: "pointer",
                   letterSpacing: "0.02em",
                 }}

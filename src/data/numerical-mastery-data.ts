@@ -38,7 +38,7 @@ export const numericalMasteryData: NumericalChapter[] = [
   {
     "id": "light-reflection-and-refraction",
     "name": "LIGHT – REFLECTION AND REFRACTION",
-    "icon": "☀️",
+    "icon": "eye",
     "color": "#F59E0B",
     "topics": [
       {
@@ -398,7 +398,7 @@ export const numericalMasteryData: NumericalChapter[] = [
   {
     "id": "electricity",
     "name": "ELECTRICITY",
-    "icon": "⚡",
+    "icon": "zap",
     "color": "#3B82F6",
     "topics": [
       {
@@ -726,7 +726,7 @@ export const numericalMasteryData: NumericalChapter[] = [
   {
     "id": "magnetic-effects-of-electric-current",
     "name": "MAGNETIC EFFECTS OF ELECTRIC CURRENT",
-    "icon": "⚡",
+    "icon": "zap",
     "color": "#3B82F6",
     "topics": [
       {

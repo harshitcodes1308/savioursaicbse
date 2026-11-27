@@ -12,7 +12,7 @@ CBSE Class 10 board exam preparation platform with AI-powered study tools.
 
 ## Commands
 - `npm run dev` - start dev server
-- `npm run build` - runs `prisma generate && next build`
+- `npm run build` - runs `prisma generate && prisma db push && tsx prisma/seed.ts && next build` (seed adds CBSE subjects/chapters, idempotent)
 - `npx prisma db push` - push schema to database
 - `npx prisma studio` - open database GUI
 
@@ -22,7 +22,7 @@ CBSE Class 10 board exam preparation platform with AI-powered study tools.
 - Monthly Mission (12-month CBSE prep checklist, localStorage persistence)
 - ChronoScroll (history timeline with Quick Recall)
 - Competency Test (PYQ-based timed practice)
-- Customise Test (custom MCQ generator)
+- Customise Test (MCQ tests built from the Competency question banks via src/lib/question-bank.ts; Science banks are ICSE-sourced, only CBSE-matching chapters are mapped)
 - Flip the Question (reverse-engineer from answers)
 - Focus Mode (distraction-free timer)
 - Razorpay one-time orders only: Pro Rs99, Sidekick Bundle Rs299 (all e-books + Pro), single e-book Rs49 (prices in src/lib/pricing.ts)
@@ -37,7 +37,7 @@ CBSE Class 10 board exam preparation platform with AI-powered study tools.
 ## Tier structure
 - **Free**: see FREE_ROUTES in src/lib/tier-config.ts
 - **Pro (Rs99)** / **Sidekick Bundle (Rs299)**: LOCKED_ROUTES too; Bundle also unlocks every Sidekick e-book
-- AI Doubt Solver, Upstash and Domin8 have been removed
+- AI Doubt Solver, Live Webinar, Upstash and Domin8 have been removed
 
 ## Current state / what's in progress
 - Payments working in production with live Razorpay keys

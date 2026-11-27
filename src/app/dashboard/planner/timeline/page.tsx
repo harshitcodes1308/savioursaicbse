@@ -48,7 +48,7 @@ export default function TimelineViewPage() {
     return (
         <div style={{ height: "100vh", display: "flex", flexDirection: "column", backgroundColor: "var(--bg-base)" }}>
             {/* Progress Header */}
-            <div style={{ backgroundColor: "#0E0E10", padding: "20px 32px", borderBottom: "2px solid #1F1F22" }}>
+            <div style={{ backgroundColor: "var(--bg-surface)", padding: "20px 32px", borderBottom: "2px solid var(--border)" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
                     <h1 style={{ fontSize: "24px", fontWeight: "700", color: "var(--text-primary)", margin: 0 }}>
                         📅 Your Study Timeline
@@ -110,10 +110,10 @@ export default function TimelineViewPage() {
                                             setSelectedPlan(plan);
                                         }}
                                         style={{
-                                            backgroundColor: "#0E0E10",
+                                            backgroundColor: "var(--bg-surface)",
                                             borderRadius: "12px",
                                             padding: "16px",
-                                            border: plan.completed ? "2px solid #10B981" : "2px solid #1F1F22",
+                                            border: plan.completed ? "2px solid #10B981" : "2px solid var(--border)",
                                             cursor: "pointer",
                                             transition: "all 0.2s",
                                         }}

@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { trpc } from "@/lib/trpc/client";
 import { FormatMathText } from '@/components/ui/FormatMathText';
+import { AppIcon, type AppIconName } from "@/components/ui/AppIcon";
 import { useResponsive } from "@/hooks/useResponsive";
 import { useTrackCta } from "@/hooks/useTrackCta";
 import { physicsQuestions } from "@/data/precision-physics";
@@ -15,7 +16,7 @@ import { itQuestions } from "@/data/precision-it";
 import { englishQuestions } from "@/data/precision-english";
 import { aiQuestions } from "@/data/precision-ai";
 import { socialScienceQuestions } from "@/data/precision-social-science";
-import { normalizeChapterName } from "@/lib/chapter-normalizer";
+import { bankChapter, bankQuestions } from "@/lib/question-bank";
 import {
   PrecisionQuestion,
   PrecisionSubject,
@@ -33,9 +34,7 @@ import { ALL_QUESTIONS, SUBJECTS } from '@/data/all-subjects';
 
 
 function getChapterQuestions(subject: string, chapter: string): PrecisionQuestion[] {
-  return (ALL_QUESTIONS[subject] || []).filter(
-    (q) => normalizeChapterName(q.chapter) === normalizeChapterName(chapter)
-  );
+  return bankQuestions(subject, chapter);
 }
 
 function getChapterStats(subject: string, chapter: string) {
@@ -223,10 +222,6 @@ export default function CompetencyTestPage() {
             boxShadow: "var(--shadow-card)",
           }}
         >
-          {/* Glow orbs */}
-          <div style={{ position: "absolute", top: -60, right: -60, width: 200, height: 200, borderRadius: "50%", background: "radial-gradient(circle, rgba(45,129,247,0.08), transparent 70%)", pointerEvents: "none" }} />
-          <div style={{ position: "absolute", bottom: -40, left: -40, width: 160, height: 160, borderRadius: "50%", background: "radial-gradient(circle, rgba(8,189,128,0.06), transparent 70%)", pointerEvents: "none" }} />
-
           <div style={{ position: "relative", zIndex: 1 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 16 }}>
               <div style={{
@@ -234,7 +229,7 @@ export default function CompetencyTestPage() {
                 background: "linear-gradient(135deg, var(--brand-blue), var(--brand-green))",
                 display: "flex", alignItems: "center", justifyContent: "center",
                 fontSize: 28, boxShadow: "0 8px 32px rgba(45,129,247,0.15)",
-              }}>🎯</div>
+              }}><AppIcon name="target" size={26} /></div>
               <div>
                 <h1 style={{
                   fontSize: 30, fontWeight: 900, margin: 0,
@@ -257,7 +252,7 @@ export default function CompetencyTestPage() {
               border: "1px solid rgba(45,129,247,0.08)",
             }}>
               <div style={{ display: "flex", alignItems: "flex-start", gap: 12 }}>
-                <span style={{ fontSize: 24, flexShrink: 0 }}>📚</span>
+                <span style={{ flexShrink: 0, color: "var(--brand-blue)", display: "inline-flex" }}><AppIcon name="book" size={20} /></span>
                 <div>
                   <div style={{ fontSize: 15, fontWeight: 700, color: "var(--text-primary)", marginBottom: 6 }}>
                     20 Years of Past Papers - Handpicked & Curated
@@ -301,7 +296,7 @@ export default function CompetencyTestPage() {
         </h3>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: 16 }}>
           {SUBJECTS.map((sub) => {
-            const totalQs = (ALL_QUESTIONS[sub.id] || []).length;
+            const totalQs = sub.chapters.reduce((total, ch) => total + bankQuestions(sub.id, ch.id).length, 0);
             const hasData = totalQs > 0;
             const isHovered = hoveredSubject === sub.id;
             return (
@@ -325,20 +320,11 @@ export default function CompetencyTestPage() {
                   textAlign: "left",
                   transition: "all 0.3s ease",
                   transform: isHovered && hasData ? "translateY(-3px)" : "none",
-                  boxShadow: isHovered && hasData ? `0 12px 32px ${sub.color}15` : "none",
+                  boxShadow: isHovered && hasData ? "var(--shadow-card-hover)" : "none",
                   opacity: hasData ? 1 : 0.35,
                   overflow: "hidden",
                 }}
               >
-                {/* Decorative glow */}
-                {isHovered && hasData && (
-                  <div style={{
-                    position: "absolute", top: -20, right: -20,
-                    width: 100, height: 100, borderRadius: "50%",
-                    background: `radial-gradient(circle, ${sub.color}20, transparent 70%)`,
-                    pointerEvents: "none",
-                  }} />
-                )}
                 <div style={{ position: "relative", zIndex: 1 }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 14 }}>
                     <div style={{
@@ -346,7 +332,7 @@ export default function CompetencyTestPage() {
                       background: `linear-gradient(135deg, ${sub.color}25, ${sub.color}10)`,
                       display: "flex", alignItems: "center", justifyContent: "center",
                       fontSize: 26, border: `1px solid ${sub.color}20`,
-                    }}>{sub.icon}</div>
+                    }}><AppIcon name={sub.icon as AppIconName} size={24} /></div>
                     <div>
                       <div style={{ fontSize: 17, fontWeight: 700, color: "var(--text-primary)" }}>{sub.name}</div>
                       <div style={{ fontSize: 12, color: "var(--text-secondary)" }}>
@@ -369,7 +355,7 @@ export default function CompetencyTestPage() {
                       padding: "10px 16px", background: "var(--bg-elevated)", borderRadius: 10,
                       textAlign: "center", border: "1px solid var(--border)",
                     }}>
-                      🔒 Questions coming soon
+                      Questions coming soon
                     </div>
                   )}
                 </div>
@@ -401,7 +387,7 @@ export default function CompetencyTestPage() {
               display: "flex", alignItems: "center", justifyContent: "center",
               fontSize: 30, border: `1px solid ${selectedSubject.color}20`,
               boxShadow: `0 8px 24px ${selectedSubject.color}15`,
-            }}>{selectedSubject.icon}</div>
+            }}><AppIcon name={selectedSubject.icon as AppIconName} size={26} /></div>
             <div>
               <h1 style={{ fontSize: 26, fontWeight: 800, color: "var(--text-primary)", margin: 0 }}>
                 Science
@@ -414,13 +400,14 @@ export default function CompetencyTestPage() {
 
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 16 }}>
             {[
-              { id: "Physics", name: "Physics", icon: "⚡", color: "#F59E0B" },
-              { id: "Chemistry", name: "Chemistry", icon: "🧪", color: "#10B981" },
-              { id: "Biology", name: "Biology", icon: "🧬", color: "#3B82F6" },
+              { id: "Physics", name: "Physics", icon: "zap", color: "#F59E0B" },
+              { id: "Chemistry", name: "Chemistry", icon: "flask", color: "#10B981" },
+              { id: "Biology", name: "Biology", icon: "layers", color: "#3B82F6" },
             ].map((sub) => {
-              const questions = ALL_QUESTIONS["Science"] || [];
+              const SUBJECT_KEY = "Science";
+              const questions = ALL_QUESTIONS[SUBJECT_KEY] || [];
               const subChapters = selectedSubject.chapters.filter((ch: any) => ch.subSubject === sub.id);
-              const count = questions.filter(q => subChapters.some(ch => normalizeChapterName(q.chapter) === normalizeChapterName(ch.id))).length;
+              const count = questions.filter(q => subChapters.some(ch => bankChapter(SUBJECT_KEY, q.chapter) === ch.id)).length;
               return (
                 <button
                   key={sub.id}
@@ -453,7 +440,7 @@ export default function CompetencyTestPage() {
                     display: "flex", alignItems: "center", justifyContent: "center",
                     fontSize: 28, border: `1px solid ${sub.color}20`,
                     margin: "0 auto 16px auto",
-                  }}>{sub.icon}</div>
+                  }}><AppIcon name={sub.icon as AppIconName} size={24} /></div>
                   <div style={{ fontSize: 18, fontWeight: 800, color: "var(--text-primary)", marginBottom: 6 }}>{sub.name}</div>
                   <div style={{ fontSize: 12, color: "var(--text-muted)", fontWeight: 600 }}>{count} Practice Qs</div>
                 </button>
@@ -480,7 +467,7 @@ export default function CompetencyTestPage() {
               display: "flex", alignItems: "center", justifyContent: "center",
               fontSize: 30, border: `1px solid ${selectedSubject.color}20`,
               boxShadow: `0 8px 24px ${selectedSubject.color}15`,
-            }}>{selectedSubject.icon}</div>
+            }}><AppIcon name={selectedSubject.icon as AppIconName} size={26} /></div>
             <div>
               <h1 style={{ fontSize: 26, fontWeight: 800, color: "var(--text-primary)", margin: 0 }}>
                 Social Science
@@ -493,14 +480,15 @@ export default function CompetencyTestPage() {
 
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 16 }}>
             {[
-              { id: "History", name: "History", icon: "📜", color: "#EF4444" },
-              { id: "Geography", name: "Geography", icon: "🗺️", color: "#3B82F6" },
-              { id: "Civics", name: "Civics", icon: "🏛️", color: "#F59E0B" },
-              { id: "Economics", name: "Economics", icon: "📈", color: "#10B981" },
+              { id: "History", name: "History", icon: "history", color: "#EF4444" },
+              { id: "Geography", name: "Geography", icon: "map", color: "#3B82F6" },
+              { id: "Civics", name: "Civics", icon: "users", color: "#F59E0B" },
+              { id: "Economics", name: "Economics", icon: "trending-up", color: "#10B981" },
             ].map((sub) => {
-              const questions = ALL_QUESTIONS["Social Science"] || [];
+              const SUBJECT_KEY = "Social Science";
+              const questions = ALL_QUESTIONS[SUBJECT_KEY] || [];
               const subChapters = selectedSubject.chapters.filter((ch: any) => ch.subSubject === sub.id);
-              const count = questions.filter(q => subChapters.some(ch => normalizeChapterName(q.chapter) === normalizeChapterName(ch.id))).length;
+              const count = questions.filter(q => subChapters.some(ch => bankChapter(SUBJECT_KEY, q.chapter) === ch.id)).length;
               return (
                 <button
                   key={sub.id}
@@ -533,7 +521,7 @@ export default function CompetencyTestPage() {
                     display: "flex", alignItems: "center", justifyContent: "center",
                     fontSize: 28, border: `1px solid ${sub.color}20`,
                     margin: "0 auto 16px auto",
-                  }}>{sub.icon}</div>
+                  }}><AppIcon name={sub.icon as AppIconName} size={24} /></div>
                   <div style={{ fontSize: 16, fontWeight: 800, color: "var(--text-primary)", marginBottom: 6 }}>{sub.name}</div>
                   <div style={{ fontSize: 12, color: "var(--text-muted)", fontWeight: 600 }}>{count} Practice Qs</div>
                 </button>
@@ -574,7 +562,7 @@ export default function CompetencyTestPage() {
             display: "flex", alignItems: "center", justifyContent: "center",
             fontSize: 30, border: `1px solid ${selectedSubject.color}20`,
             boxShadow: `0 8px 24px ${selectedSubject.color}15`,
-          }}>{selectedSubject.icon}</div>
+          }}><AppIcon name={selectedSubject.icon as AppIconName} size={26} /></div>
           <div>
             <h1 style={{ fontSize: 26, fontWeight: 800, color: "var(--text-primary)", margin: 0 }}>
               {selectedSubject.id === "Science"
@@ -642,14 +630,14 @@ export default function CompetencyTestPage() {
                         letterSpacing: "0.1em", textTransform: "uppercase",
                         display: "flex", alignItems: "center", gap: 3,
                       }}>
-                        <span style={{ fontSize: 10 }}>🔒</span> PRO
+                        <AppIcon name="lock" size={10} /> PRO
                       </div>
                     )}
                   </div>
                   <div style={{ display: "flex", gap: 20, fontSize: 13 }}>
-                    <span style={{ color: selectedSubject.color, fontWeight: 600 }}>📝 {stats.count} Qs</span>
-                    <span style={{ color: "var(--text-muted)" }}>⭐ {stats.totalMarks} Marks</span>
-                    <span style={{ color: "var(--text-muted)" }}>⏱ {formatSec(stats.totalTime)}</span>
+                    <span style={{ color: selectedSubject.color, fontWeight: 600 }}>{stats.count} Qs</span>
+                    <span style={{ color: "var(--text-muted)" }}>{stats.totalMarks} Marks</span>
+                    <span style={{ color: "var(--text-muted)" }}>{formatSec(stats.totalTime)}</span>
                   </div>
                 </div>
                 {hasQ && !isLocked && (
@@ -668,7 +656,7 @@ export default function CompetencyTestPage() {
                     display: "flex", alignItems: "center", justifyContent: "center",
                     fontSize: 16, color: "var(--brand-blue)", fontWeight: 700,
                     border: "1px solid rgba(45, 129, 247, 0.2)",
-                  }}>🔒</div>
+                  }}><AppIcon name="lock" size={22} /></div>
                 )}
               </button>
             );
@@ -690,12 +678,6 @@ export default function CompetencyTestPage() {
         zIndex: 1000,
       }}>
         <div style={{
-          position: "absolute", top: "30%", left: "50%", transform: "translate(-50%, -50%)",
-          width: 400, height: 400, borderRadius: "50%",
-          background: "radial-gradient(circle, rgba(245,158,11,0.08), transparent 70%)",
-          pointerEvents: "none",
-        }} />
-        <div style={{
           fontSize: 16, fontWeight: 700, color: "#F59E0B", letterSpacing: 6,
           textTransform: "uppercase", marginBottom: 40, opacity: 0.8,
         }}>
@@ -703,7 +685,7 @@ export default function CompetencyTestPage() {
         </div>
         <div key={countdown} style={{
           fontSize: 180, fontWeight: 900, color: "var(--text-primary)", fontFamily: "monospace",
-          lineHeight: 1, textShadow: "0 0 80px rgba(245,158,11,0.3), 0 0 160px rgba(245,158,11,0.15)",
+          lineHeight: 1, textShadow: "none",
           animation: "countPulse 1s ease-out",
         }}>{countdown}</div>
         <div style={{ fontSize: 13, color: "var(--text-secondary)", marginTop: 32, letterSpacing: 1 }}>
@@ -766,19 +748,19 @@ export default function CompetencyTestPage() {
               padding: "5px 12px", borderRadius: 8,
               fontSize: 12, fontWeight: 600, color: "var(--brand-blue)",
             }}>
-              📅 {q.year}
+              {q.year}
             </span>
             {isOvertime && !isCritical && (
               <span style={{
                 background: "rgba(245,158,11,0.15)", padding: "5px 10px",
                 borderRadius: 8, fontSize: 11, fontWeight: 700, color: "#F59E0B",
-              }}>⚠ OVERTIME</span>
+              }}>OVERTIME</span>
             )}
           </div>
           <div style={{
             fontSize: 30, fontWeight: 900, fontFamily: "monospace",
             color: isCritical ? "#EF4444" : isOvertime ? "#F59E0B" : "var(--text-primary)",
-            textShadow: isCritical ? "0 0 20px rgba(239,68,68,0.5)" : "none",
+            textShadow: "none",
             ...(isCritical ? { animation: "blink 0.6s ease-in-out infinite alternate" } : {}),
           }}>
             {formatSec(timeLeft)}
@@ -905,7 +887,7 @@ export default function CompetencyTestPage() {
                 boxShadow: hasAnswered ? `0 6px 20px ${(selectedSubject?.color || "var(--brand-blue)")}33` : "none",
               }}
             >
-              {isLast ? "✓ Finish Test" : "Next →"}
+              {isLast ? "Finish test" : "Next →"}
             </button>
           </div>
         </div>
@@ -922,10 +904,10 @@ export default function CompetencyTestPage() {
   // =============================================
   if (phase === "analytics" && result) {
     const classStyles: Record<string, { color: string; emoji: string; grad: string }> = {
-      "Elite Performer": { color: "#10B981", emoji: "🏆", grad: "linear-gradient(135deg, #10B981, #059669)" },
-      "Strong Performer": { color: "#3B82F6", emoji: "💪", grad: "linear-gradient(135deg, #3B82F6, #2563EB)" },
-      Developing: { color: "#F59E0B", emoji: "📈", grad: "linear-gradient(135deg, #F59E0B, #D97706)" },
-      "Needs Structured Practice": { color: "#EF4444", emoji: "📚", grad: "linear-gradient(135deg, #EF4444, #DC2626)" },
+      "Elite Performer": { color: "#10B981", emoji: "trophy", grad: "linear-gradient(135deg, #10B981, #059669)" },
+      "Strong Performer": { color: "#3B82F6", emoji: "award", grad: "linear-gradient(135deg, #3B82F6, #2563EB)" },
+      Developing: { color: "#F59E0B", emoji: "trending-up", grad: "linear-gradient(135deg, #F59E0B, #D97706)" },
+      "Needs Structured Practice": { color: "#EF4444", emoji: "book", grad: "linear-gradient(135deg, #EF4444, #DC2626)" },
     };
     const cls = classStyles[result.classification] || classStyles["Developing"];
 
@@ -940,11 +922,9 @@ export default function CompetencyTestPage() {
           marginBottom: 24,
           boxShadow: "var(--shadow-card)",
         }}>
-          <div style={{ position: "absolute", top: -80, right: -80, width: 250, height: 250, borderRadius: "50%", background: `radial-gradient(circle, ${cls.color}10, transparent 70%)`, pointerEvents: "none" }} />
-          <div style={{ position: "absolute", bottom: -60, left: -60, width: 200, height: 200, borderRadius: "50%", background: `radial-gradient(circle, ${cls.color}08, transparent 70%)`, pointerEvents: "none" }} />
 
           <div style={{ position: "relative", zIndex: 1 }}>
-            <div style={{ fontSize: 52, marginBottom: 8 }}>{cls.emoji}</div>
+            <div style={{ marginBottom: 8, color: cls.color, display: "flex", justifyContent: "center" }}><AppIcon name={cls.emoji as AppIconName} size={44} /></div>
             <div style={{
               display: "inline-block", padding: "6px 20px", borderRadius: 100,
               background: cls.grad, fontSize: 13, fontWeight: 700, color: "#FFFFFF",
@@ -955,7 +935,7 @@ export default function CompetencyTestPage() {
             </div>
             <div style={{
               fontSize: 64, fontWeight: 900, color: "var(--text-primary)", fontFamily: "monospace",
-              textShadow: `0 0 40px ${cls.color}30`,
+              textShadow: "none",
             }}>{result.predictedScore}%</div>
             <div style={{ fontSize: 12, color: "var(--text-secondary)", letterSpacing: 1, textTransform: "uppercase" }}>
               Predicted Chapter Score
@@ -968,15 +948,15 @@ export default function CompetencyTestPage() {
           display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 12, marginBottom: 20,
         }}>
           {[
-            { label: "Raw Score", value: `${result.rawScore}%`, color: "var(--brand-green)", icon: "📊" },
-            { label: "Accuracy", value: `${result.accuracy}%`, color: "#10B981", icon: "🎯" },
-            { label: "Time Efficiency", value: `${result.timeEfficiencyScore}%`, color: "#3B82F6", icon: "⏱" },
+            { label: "Raw Score", value: `${result.rawScore}%`, color: "var(--brand-green)", icon: "chart" },
+            { label: "Accuracy", value: `${result.accuracy}%`, color: "#10B981", icon: "target" },
+            { label: "Time Efficiency", value: `${result.timeEfficiencyScore}%`, color: "#3B82F6", icon: "timer" },
           ].map((card) => (
             <div key={card.label} style={{
               background: `${card.color}08`, border: `1px solid ${card.color}20`,
               borderRadius: 16, padding: "20px 16px", textAlign: "center",
             }}>
-              <div style={{ fontSize: 20, marginBottom: 6 }}>{card.icon}</div>
+              <div style={{ marginBottom: 6, color: card.color, display: "flex", justifyContent: "center" }}><AppIcon name={card.icon as AppIconName} size={20} /></div>
               <div style={{ fontSize: 26, fontWeight: 800, color: card.color, marginBottom: 4 }}>{card.value}</div>
               <div style={{ fontSize: 11, color: "var(--text-secondary)", textTransform: "uppercase", letterSpacing: 0.5 }}>{card.label}</div>
             </div>
@@ -1011,7 +991,7 @@ export default function CompetencyTestPage() {
             boxShadow: "var(--shadow-card)",
           }}>
             <h3 style={{ fontSize: 14, fontWeight: 700, color: "var(--text-primary)", marginBottom: 16, display: "flex", alignItems: "center", gap: 8 }}>
-              <span style={{ fontSize: 16 }}>📊</span> Accuracy by Marks
+              <AppIcon name="chart" size={16} /> Accuracy by Marks
             </h3>
             {result.markBreakdown.map((mb) => (
               <div key={mb.marks} style={{ marginBottom: 14 }}>
@@ -1039,7 +1019,7 @@ export default function CompetencyTestPage() {
             boxShadow: "var(--shadow-card)",
           }}>
             <h3 style={{ fontSize: 14, fontWeight: 700, color: "var(--text-primary)", marginBottom: 16, display: "flex", alignItems: "center", gap: 8 }}>
-              <span style={{ fontSize: 16 }}>⏱</span> Time Behavior
+              <AppIcon name="timer" size={16} /> Time Behavior
             </h3>
             {Object.entries(result.timeBehavior.avgTimePerMarkType).map(([marks, avg]) => {
               const allotted = TIME_PER_MARK[Number(marks)] || 60;
@@ -1068,7 +1048,7 @@ export default function CompetencyTestPage() {
           borderRadius: 18, padding: "22px", marginBottom: 28,
         }}>
           <h3 style={{ fontSize: 14, fontWeight: 700, color: "var(--brand-green)", marginBottom: 14, display: "flex", alignItems: "center", gap: 8 }}>
-            <span style={{ fontSize: 16 }}>🧠</span> AI Insights
+            <AppIcon name="brain" size={16} /> Insights
           </h3>
           {result.insights.map((insight, idx) => (
             <div key={idx} style={{
@@ -1077,7 +1057,7 @@ export default function CompetencyTestPage() {
               borderRadius: 12, borderLeft: "3px solid #08BD80",
               border: "1px solid var(--border)",
             }}>
-              <span style={{ fontSize: 14, flexShrink: 0 }}>💡</span>
+              <span style={{ flexShrink: 0, display: "inline-flex", color: "var(--status-orange)" }}><AppIcon name="lightbulb" size={14} /></span>
               <span style={{ fontSize: 13, color: "var(--text-secondary)", lineHeight: 1.6 }}>{insight}</span>
             </div>
           ))}
@@ -1090,7 +1070,7 @@ export default function CompetencyTestPage() {
           boxShadow: "var(--shadow-card)",
         }}>
           <h3 style={{ fontSize: 14, fontWeight: 700, color: "var(--text-primary)", marginBottom: 16, display: "flex", alignItems: "center", gap: 8 }}>
-            <span style={{ fontSize: 16 }}>📝</span> Question Review
+            <AppIcon name="notebook" size={16} /> Question Review
           </h3>
           {result.questionResults.map((qr, idx) => {
             const q = questions[idx];
@@ -1139,7 +1119,7 @@ export default function CompetencyTestPage() {
             fontSize: 15, fontWeight: 700, cursor: "pointer",
             boxShadow: "0 8px 28px rgba(45,129,247,0.15)",
             transition: "all 0.3s",
-          }}>🔄 Retry Chapter</button>
+          }}>Retry chapter</button>
           <button onClick={resetAll} style={{
             padding: "16px 36px",
             background: "rgba(8,189,128,0.10)", color: "var(--brand-green)",

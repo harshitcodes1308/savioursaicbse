@@ -6,6 +6,7 @@ import { typography } from '@/lib/typography';
 import { FocusTaskType, FocusModeType } from '@prisma/client';
 import { useRouter } from 'next/navigation';
 import { useResponsive } from '@/hooks/useResponsive';
+import { AppIcon } from '@/components/ui/AppIcon';
 
 // --- Types ---
 type FocusState = 'SETUP_CONTEXT' | 'SETUP_TIME' | 'SETUP_STYLE' | 'SETUP_CUSTOM' | 'PREVIEW_PLAN' | 'ACTIVE' | 'REFLECTION' | 'SUMMARY';
@@ -29,6 +30,14 @@ const STYLES: Record<string, FocusStyle> = {
     DEEP_60: { id: 'DEEP_60', name: 'Deep Focus 60', focusMinutes: 60, breakMinutes: 15, description: '60-minute deep work blocks' },
     LIGHT: { id: 'LIGHT', name: 'Light Focus', focusMinutes: 15, breakMinutes: 5, description: '15-minute quick focus sessions' },
     CUSTOM: { id: 'CUSTOM', name: 'Custom', focusMinutes: 0, breakMinutes: 0, description: 'Set your own timing' },
+};
+
+const MODE_BY_STYLE: Record<string, FocusModeType> = {
+    POMODORO: 'POMODORO',
+    DEEP_45: 'DEEP_FOCUS',
+    DEEP_60: 'DEEP_FOCUS',
+    LIGHT: 'LIGHT_FOCUS',
+    CUSTOM: 'DEEP_FOCUS',
 };
 
 const TASK_TYPES: { id: FocusTaskType; label: string }[] = [
@@ -61,6 +70,7 @@ export default function FocusPage() {
     // Reflection
     const [productivity, setProductivity] = useState(3);
     const [notes, setNotes] = useState('');
+    const [saveError, setSaveError] = useState('');
     
     const logSessionMutation = trpc.focus.logSession.useMutation();
     
@@ -121,26 +131,29 @@ export default function FocusPage() {
     const handleFinishSession = async () => {
         const focusBlocks = blocks.filter(b => b.type === 'FOCUS');
         const completedFocusBlocks = focusBlocks.filter((_, i) => i <= Math.floor(currentBlockIndex / 2));
-        
-        await logSessionMutation.mutateAsync({
-            subject,
-            taskType,
-            mode: 'DEEP' as FocusModeType,
-            plannedDuration: totalMinutes,
-            actualDuration: Math.floor((Date.now() - sessionStartTime!) / 60000),
-            completionStatus: 'COMPLETED',
-            quality: productivity >= 4 ? 'GOOD' : productivity >= 3 ? 'OKAY' : 'POOR',
-            notes,
-            // NEW fields
-            totalPlannedMinutes: totalMinutes,
-            focusStyle: selectedStyle.id,
-            customFocusMins: selectedStyle.id === 'CUSTOM' ? customFocus : undefined,
-            customBreakMins: selectedStyle.id === 'CUSTOM' ? customBreak : undefined,
-            blocksPlanned: focusBlocks.length,
-            blocksCompleted: completedFocusBlocks.length,
-        });
-        
-        setState('SUMMARY');
+
+        setSaveError('');
+        try {
+            await logSessionMutation.mutateAsync({
+                subject,
+                taskType,
+                mode: MODE_BY_STYLE[selectedStyle.id] ?? 'DEEP_FOCUS',
+                plannedDuration: totalMinutes,
+                actualDuration: Math.max(0, Math.floor((Date.now() - (sessionStartTime ?? Date.now())) / 60000)),
+                completionStatus: 'COMPLETED',
+                quality: productivity >= 4 ? 'GOOD' : productivity >= 3 ? 'OKAY' : 'POOR',
+                notes,
+                totalPlannedMinutes: totalMinutes,
+                focusStyle: selectedStyle.id,
+                customFocusMins: selectedStyle.id === 'CUSTOM' ? customFocus : undefined,
+                customBreakMins: selectedStyle.id === 'CUSTOM' ? customBreak : undefined,
+                blocksPlanned: focusBlocks.length,
+                blocksCompleted: completedFocusBlocks.length,
+            });
+            setState('SUMMARY');
+        } catch (error) {
+            setSaveError(error instanceof Error ? error.message : 'The session could not be saved. Please try again.');
+        }
     };
     
     const [sessionStartTime, setSessionStartTime] = useState<number | null>(null);
@@ -166,7 +179,7 @@ export default function FocusPage() {
             {/* STEP 1: Subject + Task Type */}
             {state === 'SETUP_CONTEXT' && (
                 <>
-                    <h1 style={{ ...typography.display, fontSize: '32px', marginBottom: '24px' }}>🧘 Focus Mode</h1>
+                    <h1 style={{ ...typography.display, fontSize: '32px', marginBottom: '24px', display: 'flex', alignItems: 'center', gap: 10 }}><AppIcon name="focus" size={28} color="var(--accent-gold)" /> Focus Mode</h1>
                     <p style={{ fontSize: '16px', color: 'var(--text-muted)', marginBottom: '32px' }}>
                         Distraction-free study sessions with smart timekeeping
                     </p>
@@ -177,7 +190,7 @@ export default function FocusPage() {
                             type="text"
                             value={subject}
                             onChange={(e) => setSubject(e.target.value)}
-                            placeholder="e.g., Periodic Table (Chemistry)"
+                            placeholder="e.g., Carbon and its Compounds (Science)"
                             style={{
                                 width: '100%',
                                 padding: '12px',
@@ -200,8 +213,8 @@ export default function FocusPage() {
                                     style={{
                                         padding: '16px',
                                         borderRadius: '8px',
-                                        border: `2px solid ${taskType === t.id ? 'var(--brand-green)' : '#333'}`,
-                                        backgroundColor: taskType === t.id ? 'rgba(8,189,128,0.12)' : 'var(--bg-surface)',
+                                        border: `2px solid ${taskType === t.id ? '#2D81F7' : 'var(--border)'}`,
+                                        backgroundColor: taskType === t.id ? 'var(--accent-gold-glow)' : 'var(--bg-surface)',
                                         color: 'var(--text-primary)',
                                         cursor: 'pointer',
                                         fontSize: '16px',
@@ -217,7 +230,7 @@ export default function FocusPage() {
                     <button
                         onClick={() => setState('SETUP_TIME')}
                         disabled={!subject}
-                        className="btn-primary"
+                        className="btn-gold"
                         style={{
                             width: '100%',
                             padding: '16px',
@@ -235,7 +248,7 @@ export default function FocusPage() {
             {/* STEP 2: Total Time */}
             {state === 'SETUP_TIME' && (
                 <>
-                    <h2 style={{ fontSize: '28px', marginBottom: '24px' }}>⏱️ How much time do you have?</h2>
+                    <h2 style={{ fontSize: '28px', marginBottom: '24px', display: 'flex', alignItems: 'center', gap: 10 }}><AppIcon name="timer" size={25} color="var(--accent-gold)" /> How much time do you have?</h2>
                     
                     <div className="dashboard-card" style={{ padding: '32px', marginBottom: '24px', textAlign: 'center' }}>
                         <input
@@ -249,7 +262,7 @@ export default function FocusPage() {
                                 fontWeight: 'bold',
                                 textAlign: 'center',
                                 borderRadius: '12px',
-                                border: '2px solid #08BD80',
+                                border: '2px solid #2D81F7',
                                 backgroundColor: 'var(--bg-base)',
                                 color: 'var(--text-primary)'
                             }}
@@ -265,8 +278,8 @@ export default function FocusPage() {
                                 style={{
                                     padding: '12px',
                                     borderRadius: '8px',
-                                    border: `2px solid ${totalMinutes === preset ? 'var(--brand-green)' : '#333'}`,
-                                    backgroundColor: totalMinutes === preset ? 'rgba(8,189,128,0.12)' : 'var(--bg-surface)',
+                                    border: `2px solid ${totalMinutes === preset ? '#2D81F7' : 'var(--border)'}`,
+                                    backgroundColor: totalMinutes === preset ? 'var(--accent-gold-glow)' : 'var(--bg-surface)',
                                     color: 'var(--text-primary)',
                                     cursor: 'pointer'
                                 }}
@@ -278,7 +291,7 @@ export default function FocusPage() {
                     
                     <div style={{ display: 'flex', gap: '12px' }}>
                         <button onClick={() => setState('SETUP_CONTEXT')} className="btn-ghost" style={{ flex: 1, padding: '16px' }}>Back</button>
-                        <button onClick={() => setState('SETUP_STYLE')} className="btn-primary" style={{ flex: 2, padding: '16px', fontWeight: 600 }}>Continue</button>
+                        <button onClick={() => setState('SETUP_STYLE')} className="btn-gold" style={{ flex: 2, padding: '16px', fontWeight: 600 }}>Continue</button>
                     </div>
                 </>
             )}
@@ -286,22 +299,22 @@ export default function FocusPage() {
             {/* STEP 3: Style Selection */}
             {state === 'SETUP_STYLE' && (
                 <>
-                    <h2 style={{ fontSize: '28px', marginBottom: '24px' }}>🎯 Choose Your Focus Style</h2>
+                    <h2 style={{ fontSize: '28px', marginBottom: '24px', display: 'flex', alignItems: 'center', gap: 10 }}><AppIcon name="target" size={25} color="var(--accent-gold)" /> Choose your focus style</h2>
                     
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '16px', marginBottom: '24px' }}>
                         {Object.values(STYLES).map(style => (
                             <button
                                 key={style.id}
-                                onClick={() => {
-                                    setSelectedStyle(style);
+                                    onClick={() => {
+                                        setSelectedStyle(style);
                                     if (style.id === 'CUSTOM') setState('SETUP_CUSTOM');
                                     else setState('PREVIEW_PLAN');
                                 }}
                                 style={{
                                     padding: '24px',
                                     borderRadius: '12px',
-                                    border: `2px solid ${selectedStyle.id === style.id ? 'var(--brand-green)' : '#333'}`,
-                                    backgroundColor: selectedStyle.id === style.id ? 'rgba(8,189,128,0.10)' : 'var(--bg-surface)',
+                                    border: `2px solid ${selectedStyle.id === style.id ? '#2D81F7' : 'var(--border)'}`,
+                                    backgroundColor: selectedStyle.id === style.id ? 'var(--accent-gold-glow)' : 'var(--bg-surface)',
                                     color: 'var(--text-primary)',
                                     cursor: 'pointer',
                                     textAlign: 'left'
@@ -320,7 +333,7 @@ export default function FocusPage() {
             {/* STEP 4: Custom Setup */}
             {state === 'SETUP_CUSTOM' && (
                 <>
-                    <h2 style={{ fontSize: '28px', marginBottom: '24px' }}>⚙️ Custom Timing</h2>
+                    <h2 style={{ fontSize: '28px', marginBottom: '24px', display: 'flex', alignItems: 'center', gap: 10 }}><AppIcon name="settings" size={25} color="var(--accent-gold)" /> Custom timing</h2>
                     
                     <div className="dashboard-card" style={{ padding: '24px', marginBottom: '16px' }}>
                         <label style={{ fontSize: '14px', color: 'var(--text-muted)', display: 'block', marginBottom: '8px' }}>Focus Block (minutes)</label>
@@ -334,7 +347,7 @@ export default function FocusPage() {
                     
                     <div style={{ display: 'flex', gap: '12px' }}>
                         <button onClick={() => setState('SETUP_STYLE')} className="btn-ghost" style={{ flex: 1, padding: '16px' }}>Back</button>
-                        <button onClick={() => setState('PREVIEW_PLAN')} className="btn-primary" style={{ flex: 2, padding: '16px', fontWeight: 600 }}>Continue</button>
+                        <button onClick={() => setState('PREVIEW_PLAN')} className="btn-gold" style={{ flex: 2, padding: '16px', fontWeight: 600 }}>Continue</button>
                     </div>
                 </>
             )}
@@ -342,7 +355,7 @@ export default function FocusPage() {
             {/* STEP 5: Preview Plan */}
             {state === 'PREVIEW_PLAN' && (
                 <>
-                    <h2 style={{ fontSize: '28px', marginBottom: '24px' }}>📚 Your Session Plan</h2>
+                    <h2 style={{ fontSize: '28px', marginBottom: '24px', display: 'flex', alignItems: 'center', gap: 10 }}><AppIcon name="notebook" size={25} color="var(--accent-gold)" /> Your session plan</h2>
                     
                     <div className="dashboard-card" style={{ padding: '24px', marginBottom: '24px' }}>
                         <div style={{ fontSize: '18px', marginBottom: '16px' }}>
@@ -350,11 +363,11 @@ export default function FocusPage() {
                             <strong>Style:</strong> {selectedStyle.name}
                         </div>
                         
-                        <h3 style={{ fontSize: '16px', marginBottom: '12px', color: 'var(--brand-green)' }}>Structure:</h3>
+                        <h3 style={{ fontSize: '16px', marginBottom: '12px', color: '#2D81F7' }}>Structure:</h3>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                             {generatePlan(selectedStyle, totalMinutes).map((block, i) => (
-                                <div key={i} style={{ padding: '12px', backgroundColor: block.type === 'FOCUS' ? 'rgba(8,189,128,0.12)' : 'rgba(56,189,248,0.2)', borderRadius: '8px' }}>
-                                    {block.type === 'FOCUS' ? '🎯' : '☕'} {block.type === 'FOCUS' ? 'Focus' : 'Break'}: {block.duration} min
+                                <div key={i} style={{ padding: '12px', backgroundColor: 'var(--bg-elevated)', border: '1px solid var(--bg-border)', borderRadius: '8px', display: 'flex', alignItems: 'center', gap: 8 }}>
+                                    <AppIcon name={block.type === 'FOCUS' ? 'target' : 'coffee'} size={16} color={block.type === 'FOCUS' ? 'var(--accent-gold)' : 'var(--text-muted)'} /> {block.type === 'FOCUS' ? 'Focus' : 'Break'}: {block.duration} min
                                 </div>
                             ))}
                         </div>
@@ -366,7 +379,7 @@ export default function FocusPage() {
                     
                     <div style={{ display: 'flex', gap: '12px' }}>
                         <button onClick={() => setState('SETUP_STYLE')} className="btn-ghost" style={{ flex: 1, padding: '16px' }}>Change Plan</button>
-                        <button onClick={handleStartSession} className="btn-primary" style={{ flex: 2, padding: '16px', fontWeight: 600, fontSize: '18px' }}>🚀 Start Session</button>
+                        <button onClick={handleStartSession} className="btn-gold" style={{ flex: 2, padding: '16px', fontWeight: 600, fontSize: '18px' }}><AppIcon name="play" size={18} /> Start session</button>
                     </div>
                 </>
             )}
@@ -376,10 +389,10 @@ export default function FocusPage() {
                 <>
                     <div className="dashboard-card" style={{ padding: '48px', textAlign: 'center', marginBottom: '24px' }}>
                         <div style={{ fontSize: '18px', color: 'var(--text-muted)', marginBottom: '16px' }}>
-                            {currentBlock.type === 'FOCUS' ? '🎯 Focus Block' : '☕ Break Time'}
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7 }}><AppIcon name={currentBlock.type === 'FOCUS' ? 'target' : 'coffee'} size={16} /> {currentBlock.type === 'FOCUS' ? 'Focus block' : 'Break time'}</span>
                         </div>
                         
-                        <div style={{ fontSize: isMobile ? '48px' : '72px', fontWeight: 'bold', color: currentBlock.type === 'FOCUS' ? 'var(--brand-green)' : '#38BDF8', marginBottom: '16px' }}>
+                        <div style={{ fontSize: isMobile ? '48px' : '72px', fontWeight: 'bold', color: currentBlock.type === 'FOCUS' ? '#2D81F7' : '#60A5FA', marginBottom: '16px' }}>
                             {formatTime(timeRemaining)}
                         </div>
                         
@@ -388,16 +401,16 @@ export default function FocusPage() {
                         </div>
                         
                         <div style={{ height: '8px', backgroundColor: '#333', borderRadius: '4px', marginTop: '24px', overflow: 'hidden' }}>
-                            <div style={{ width: `${(currentBlockIndex / blocks.length) * 100}%`, height: '100%', backgroundColor: 'var(--brand-green)', transition: 'width 0.3s' }} />
+                            <div style={{ width: `${(currentBlockIndex / blocks.length) * 100}%`, height: '100%', backgroundColor: '#2D81F7', transition: 'width 0.3s' }} />
                         </div>
                     </div>
                     
                     <div style={{ display: 'flex', gap: '12px' }}>
                         <button onClick={() => setIsPaused(!isPaused)} className="btn-ghost" style={{ flex: 1, padding: '16px', fontSize: '16px' }}>
-                            {isPaused ? '▶️ Resume' : '⏸️ Pause'}
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7 }}><AppIcon name={isPaused ? 'play-circle' : 'pause'} size={17} /> {isPaused ? 'Resume' : 'Pause'}</span>
                         </button>
                         <button onClick={() => setState('REFLECTION')} style={{ flex: 1, padding: '16px', backgroundColor: 'rgba(239, 68, 68, 0.2)', color: '#EF4444', border: '1px solid rgba(239, 68, 68, 0.4)', borderRadius: '8px', cursor: 'pointer', fontSize: '16px', backdropFilter: 'blur(12px)' }}>
-                            🛑 End Early
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7 }}><AppIcon name="stop" size={17} /> End early</span>
                         </button>
                     </div>
                 </>
@@ -406,7 +419,7 @@ export default function FocusPage() {
             {/* REFLECTION */}
             {state === 'REFLECTION' && (
                 <>
-                    <h2 style={{ fontSize: '28px', marginBottom: '24px' }}>📊 How was your session?</h2>
+                    <h2 style={{ fontSize: '28px', marginBottom: '24px', display: 'flex', alignItems: 'center', gap: 10 }}><AppIcon name="chart" size={25} color="var(--accent-gold)" /> How was your session?</h2>
                     
                     <div className="dashboard-card" style={{ padding: '24px', marginBottom: '16px' }}>
                         <label style={{ fontSize: '16px', marginBottom: '12px', display: 'block' }}>Productivity (1-5)</label>
@@ -419,9 +432,9 @@ export default function FocusPage() {
                                         width: '50px',
                                         height: '50px',
                                         borderRadius: '50%',
-                                        border: `2px solid ${productivity === rating ? 'rgba(0, 212, 255, 0.6)' : '#333'}`,
-                                        backgroundColor: productivity === rating ? 'rgba(0, 212, 255, 0.15)' : 'rgba(26, 26, 29, 0.6)',
-                                        color: productivity === rating ? 'var(--brand-green)' : 'var(--text-primary)',
+                                        border: `2px solid ${productivity === rating ? 'rgba(45,129,247, 0.6)' : 'var(--border)'}`,
+                                        backgroundColor: productivity === rating ? 'rgba(45,129,247, 0.15)' : 'rgba(26, 26, 29, 0.6)',
+                                        color: productivity === rating ? '#2D81F7' : 'var(--text-primary)',
                                         cursor: 'pointer',
                                         fontSize: '20px',
                                         backdropFilter: 'blur(12px)',
@@ -443,8 +456,9 @@ export default function FocusPage() {
                         />
                     </div>
                     
-                    <button onClick={handleFinishSession} className="btn-primary" style={{ width: '100%', padding: '16px', fontWeight: 600, fontSize: '16px' }}>
-                        Finish Session
+                    {saveError && <div role="alert" style={{ marginBottom: 14, padding: '12px 14px', borderRadius: 9, border: '1px solid rgba(248,113,113,.35)', background: 'rgba(248,113,113,.08)', color: '#FCA5A5', fontSize: 13 }}>{saveError}</div>}
+                    <button onClick={handleFinishSession} disabled={logSessionMutation.isPending} className="btn-gold" style={{ width: '100%', padding: '16px', fontWeight: 600, fontSize: '16px', cursor: logSessionMutation.isPending ? 'wait' : 'pointer', opacity: logSessionMutation.isPending ? 0.7 : 1 }}>
+                        {logSessionMutation.isPending ? 'Saving Session…' : 'Finish Session'}
                     </button>
                 </>
             )}
@@ -453,7 +467,7 @@ export default function FocusPage() {
             {state === 'SUMMARY' && (
                 <>
                     <div style={{ textAlign: 'center', marginBottom: '32px' }}>
-                        <div style={{ fontSize: '64px', marginBottom: '16px' }}>🎉</div>
+                        <div style={{ width: 64, height: 64, borderRadius: 16, margin: '0 auto 18px', display: 'grid', placeItems: 'center', background: 'var(--accent-gold-glow)', border: '1px solid var(--accent-gold-border)', color: 'var(--accent-gold)' }}><AppIcon name="check-circle" size={31} /></div>
                         <h2 style={{ fontSize: '32px', marginBottom: '12px' }}>Session Complete!</h2>
                         <p style={{ fontSize: '18px', color: 'var(--text-muted)' }}>Great work staying focused!</p>
                     </div>
@@ -471,7 +485,7 @@ export default function FocusPage() {
                         </div>
                     </div>
                     
-                    <button onClick={() => router.push('/dashboard')} className="btn-primary" style={{ width: '100%', padding: '16px', fontWeight: 600, fontSize: '16px' }}>
+                    <button onClick={() => router.push('/dashboard')} className="btn-gold" style={{ width: '100%', padding: '16px', fontWeight: 600, fontSize: '16px' }}>
                         Back to Dashboard
                     </button>
                 </>

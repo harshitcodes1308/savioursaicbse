@@ -26,8 +26,8 @@ export default function PoliciesPage() {
                             padding: "24px",
                             cursor: "pointer",
                             transition: "all 0.2s",
-                            border: "1px solid #1F1F22",
-                            backgroundColor: "#0E0E10"
+                            border: "1px solid var(--border)",
+                            backgroundColor: "var(--bg-surface)"
                         }}
                     >
                         <h2 style={{ ...typography.display, fontSize: "18px", marginBottom: "8px", color: "#F3F4F6" }}>

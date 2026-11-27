@@ -36,17 +36,17 @@ function generateOptions(correctYearStr: string): string[] {
 function getDetailedTitle(event: typeof CHRONO_DATA[0]): string {
     const firstBullet = event.bullets?.[0];
     if (firstBullet && firstBullet.length > 15) {
-        return `${event.title} - ${firstBullet}`;
+        return `${event.title} — ${firstBullet}`;
     }
     return event.title;
 }
 
 const INITIAL_LEADERBOARD = [
-    { rank: 1, name: "-", score: 0, badge: "◆" },
-    { rank: 2, name: "-", score: 0, badge: "◇" },
-    { rank: 3, name: "-", score: 0, badge: "◈" },
-    { rank: 4, name: "-", score: 0, badge: "○" },
-    { rank: 5, name: "-", score: 0, badge: "·" },
+    { rank: 1, name: "—", score: 0, badge: "◆" },
+    { rank: 2, name: "—", score: 0, badge: "◇" },
+    { rank: 3, name: "—", score: 0, badge: "◈" },
+    { rank: 4, name: "—", score: 0, badge: "○" },
+    { rank: 5, name: "—", score: 0, badge: "·" },
 ];
 
 function getLeaderboardWithPlayer(playerScore: number) {
@@ -108,7 +108,7 @@ export default function DateBattleArenaPage() {
         return () => clearInterval(timer);
     }, [gameState, timeLeft, startGameLoop]);
 
-    const startCountdown = () => {
+    const startCountdown = async () => {
         setGameState("countdown");
         setCountdown(3);
         setScore(0);
@@ -295,7 +295,7 @@ export default function DateBattleArenaPage() {
                         color: "var(--text-primary)", marginBottom: 3,
                         letterSpacing: "-0.005em",
                     }}>
-                        Score {PERFECT_SCORE.toLocaleString()} = FREE Saviours Merch
+                        Score {PERFECT_SCORE.toLocaleString()} = FREE Clarify Knowledge Merch
                     </div>
                     <div style={{
                         fontFamily: "var(--font-body)", fontSize: 11,
@@ -311,13 +311,13 @@ export default function DateBattleArenaPage() {
                 style={{
                     fontFamily: "var(--font-body)", fontWeight: 700, letterSpacing: "0.18em",
                     fontSize: 13, textTransform: "uppercase",
-                    color: "#0A0A0F",
+                    color: "#FFFFFF",
                     background: "var(--accent-gold)",
                     border: "none",
                     padding: "14px 42px",
                     borderRadius: 100,
                     cursor: "pointer",
-                    boxShadow: "0 0 24px var(--accent-gold-glow)",
+                    boxShadow: "none",
                     transition: "all 0.25s ease",
                     marginBottom: 36,
                 }}
@@ -379,7 +379,7 @@ export default function DateBattleArenaPage() {
                 fontSize: 140, fontWeight: 400,
                 color: "var(--text-primary)",
                 letterSpacing: "-0.04em",
-                textShadow: "0 0 60px var(--accent-gold-glow)",
+                textShadow: "none",
                 animation: "dbScaleIn 1s cubic-bezier(0.16, 1, 0.3, 1) forwards",
             }}>
                 {countdown}
@@ -433,9 +433,7 @@ export default function DateBattleArenaPage() {
                         borderRadius: 18,
                         padding: isMobile ? 24 : 32,
                         textAlign: "center",
-                        boxShadow: feedback === "correct" ? "0 0 40px rgba(62,207,142,0.15)"
-                            : feedback === "wrong" ? "0 0 40px rgba(248,113,113,0.15)"
-                            : "0 12px 30px rgba(0,0,0,0.3)",
+                        boxShadow: "var(--shadow-card)",
                         transition: "all 0.2s ease",
                     }}>
                         <h2 style={{
@@ -459,7 +457,7 @@ export default function DateBattleArenaPage() {
                                             background: isCorrectTarget ? "var(--status-green)" : "var(--bg-elevated)",
                                             border: "1px solid",
                                             borderColor: isCorrectTarget ? "var(--status-green)" : "var(--bg-border)",
-                                            color: isCorrectTarget ? "#0A0A0F" : "var(--text-primary)",
+                                            color: isCorrectTarget ? "#FFFFFF" : "var(--text-primary)",
                                             padding: "14px",
                                             fontFamily: "var(--font-display)",
                                             fontSize: 16, fontWeight: 500,
@@ -468,7 +466,7 @@ export default function DateBattleArenaPage() {
                                             cursor: "pointer",
                                             transition: "all 0.18s ease",
                                             transform: isCorrectTarget ? "scale(1.03)" : "scale(1)",
-                                            boxShadow: isCorrectTarget ? "0 0 20px rgba(62,207,142,0.4)" : "none",
+                                            boxShadow: "none",
                                             opacity: feedback && !isCorrectTarget ? 0.3 : 1,
                                         }}
                                         onMouseEnter={e => {
@@ -580,7 +578,6 @@ export default function DateBattleArenaPage() {
                 color: "var(--text-primary)",
                 letterSpacing: "-0.04em", lineHeight: 1,
                 marginBottom: 6,
-                textShadow: `0 0 30px ${rankObj.color}60`,
             }}>
                 {score}
             </div>
@@ -635,7 +632,7 @@ export default function DateBattleArenaPage() {
                     maxWidth: 480, margin: "16px auto 0",
                 }}>
                     <span style={{ fontFamily: "var(--font-body)", color: "var(--text-muted)", fontSize: 12, lineHeight: 1.5 }}>
-                        Perfect Score: <span style={{ color: "var(--accent-gold)", fontWeight: 600 }}>{PERFECT_SCORE.toLocaleString()}</span> - hit it to become <span style={{ fontWeight: 700, color: "var(--text-primary)" }}>Chrono King</span> and win free merch.
+                        Perfect Score: <span style={{ color: "var(--accent-gold)", fontWeight: 600 }}>{PERFECT_SCORE.toLocaleString()}</span> — hit it to become <span style={{ fontWeight: 700, color: "var(--text-primary)" }}>Chrono King</span> and win free merch.
                     </span>
                 </div>
             )}
@@ -650,7 +647,7 @@ export default function DateBattleArenaPage() {
                 }}>
                     <div style={{ fontFamily: "var(--font-display)", fontSize: 22, marginBottom: 4, color: "var(--accent-gold)", letterSpacing: "-0.02em" }}>◆</div>
                     <span style={{ fontFamily: "var(--font-body)", color: "var(--accent-gold)", fontSize: 13, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase" }}>
-                        Chrono King Achieved - Free Merch Unlocked
+                        Chrono King Achieved — Free Merch Unlocked
                     </span>
                 </div>
             )}
@@ -679,14 +676,14 @@ export default function DateBattleArenaPage() {
                     onClick={startCountdown}
                     style={{
                         background: "var(--accent-gold)",
-                        color: "#0A0A0F",
+                        color: "#FFFFFF",
                         border: "none",
                         padding: "12px 36px",
                         fontFamily: "var(--font-body)", fontSize: 13, fontWeight: 700,
                         letterSpacing: "0.14em", textTransform: "uppercase",
                         borderRadius: 100,
                         cursor: "pointer",
-                        boxShadow: "0 0 20px var(--accent-gold-glow)",
+                        boxShadow: "none",
                         transition: "all 0.2s ease",
                     }}
                     onMouseEnter={e => { e.currentTarget.style.filter = "brightness(1.1)"; e.currentTarget.style.transform = "scale(1.03)"; }}
@@ -709,14 +706,6 @@ export default function DateBattleArenaPage() {
             fontFamily: "var(--font-body)",
             padding: "40px 0",
         }}>
-            {/* Ambient background */}
-            <div style={{
-                position: "absolute", inset: 0,
-                backgroundImage: `radial-gradient(ellipse at 20% 50%, var(--accent-gold-glow) 0%, transparent 50%),
-                                  radial-gradient(ellipse at 80% 20%, rgba(45,129,247,0.04) 0%, transparent 50%),
-                                  radial-gradient(ellipse at 50% 80%, rgba(45,129,247,0.03) 0%, transparent 50%)`,
-                pointerEvents: "none", zIndex: 0,
-            }} />
 
             {/* Subtle grid */}
             <div style={{

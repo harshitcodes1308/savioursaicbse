@@ -1,7 +1,6 @@
 export const FEATURE_FLAGS = {
   // Currently live
   studyFlow:         true,
-  webinar:           true,
   videoLectures:     false,
   smartPlanner:      true,
   competencyTest:    true,

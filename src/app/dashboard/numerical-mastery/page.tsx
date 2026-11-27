@@ -6,6 +6,7 @@ import { trpc } from "@/lib/trpc/client";
 import { useTrackCta } from "@/hooks/useTrackCta";
 import Confetti from "react-dom-confetti";
 import { FormatMathText } from "@/components/ui/FormatMathText";
+import { AppIcon, type AppIconName } from "@/components/ui/AppIcon";
 import {
   numericalMasteryData,
   type NumericalChapter,
@@ -94,7 +95,6 @@ export default function NumericalMasteryPage() {
           animation: "nmSlideUp 0.5s ease-out both",
         }}>
           <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 1, background: "linear-gradient(90deg, transparent, var(--accent-gold), transparent)" }} />
-          <div style={{ position: "absolute", top: -80, right: -60, width: 240, height: 240, borderRadius: "50%", background: "radial-gradient(circle, var(--accent-gold-glow), transparent 70%)", pointerEvents: "none" }} />
 
           <div style={{ position: "relative", zIndex: 1 }}>
             <div style={{ fontFamily: "var(--font-body)", fontSize: 10, fontWeight: 700, letterSpacing: "0.16em", textTransform: "uppercase", color: "var(--accent-gold)", opacity: 0.8, marginBottom: 10 }}>
@@ -193,7 +193,7 @@ export default function NumericalMasteryPage() {
                     border: `1px solid ${isLocked ? "rgba(45, 129, 247, 0.2)" : "var(--accent-gold-border)"}`,
                     display: "flex", alignItems: "center", justifyContent: "center",
                     fontSize: 22,
-                  }}>{isLocked ? "🔒" : ch.icon}</div>
+                  }}><AppIcon name={(isLocked ? "lock" : ch.icon) as AppIconName} size={22} /></div>
                   <div>
                     <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                       <div style={{ fontFamily: "var(--font-display)", fontSize: 16, color: "var(--text-primary)", letterSpacing: "-0.01em", lineHeight: 1.25 }}>
@@ -228,7 +228,7 @@ export default function NumericalMasteryPage() {
                       height: "100%", width: `${completion}%`,
                       background: "var(--accent-gold)",
                       transition: "width 0.5s ease",
-                      boxShadow: completion > 0 ? "0 0 8px var(--accent-gold-glow)" : "none",
+                      boxShadow: "none",
                     }} />
                   </div>
                 </div>
@@ -240,7 +240,7 @@ export default function NumericalMasteryPage() {
                   transform: isHovered && !isLocked ? "translateX(4px)" : "translateX(0)",
                   transition: "all 0.3s ease",
                 }}>
-                  {isLocked ? "Unlock with Pro 🔒" : "Explore chapter →"}
+                  {isLocked ? "Unlock with Pro" : "Explore chapter →"}
                 </div>
               </button>
             );
@@ -280,7 +280,7 @@ export default function NumericalMasteryPage() {
               border: "1px solid var(--accent-gold-border)",
               display: "flex", alignItems: "center", justifyContent: "center",
               fontSize: 26,
-            }}>{selectedChapter.icon}</div>
+            }}><AppIcon name={selectedChapter.icon as AppIconName} size={26} /></div>
             <div>
               <h1 style={{
                 fontFamily: "var(--font-display)", fontSize: 28, letterSpacing: "-0.02em",
@@ -444,7 +444,7 @@ export default function NumericalMasteryPage() {
             fontFamily: "var(--font-tagline)",
             fontSize: 32, color: "var(--text-primary)",
             letterSpacing: "0.02em", lineHeight: 1.4, marginBottom: 12,
-            textShadow: "0 0 20px var(--accent-gold-glow)",
+            textShadow: "none",
           }}>
             <FormatMathText text={selectedTopic.formula} useLatex={true} />
           </div>
@@ -677,7 +677,7 @@ export default function NumericalMasteryPage() {
             display: "flex", alignItems: "center", justifyContent: "center",
             fontFamily: "var(--font-display)", fontSize: 20,
             color: "var(--accent-gold)",
-            boxShadow: "0 0 24px var(--accent-gold-glow)",
+            boxShadow: "none",
             zIndex: 100,
             transition: "all 0.25s ease",
           }}

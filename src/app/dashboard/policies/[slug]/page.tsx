@@ -41,8 +41,8 @@ export default function PolicyViewerPage() {
                 Back to Policies
             </button>
 
-            <div className="dashboard-card" style={{ padding: "32px", backgroundColor: "#0E0E10", border: "1px solid #1F1F22" }}>
-                <h1 style={{ ...typography.display, fontSize: "28px", marginBottom: "24px", borderBottom: "1px solid #333", paddingBottom: "16px" }}>
+            <div className="dashboard-card" style={{ padding: "32px", backgroundColor: "var(--bg-surface)", border: "1px solid var(--border)" }}>
+                <h1 style={{ ...typography.display, fontSize: "28px", marginBottom: "24px", borderBottom: "1px solid var(--border)", paddingBottom: "16px" }}>
                     {policy.title}
                 </h1>
                 

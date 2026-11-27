@@ -129,7 +129,7 @@ export function GenerationLoader({ isVisible, label = "Generating...", subLabel 
                         bottom: 0,
                         width: `${progress}%`,
                         backgroundColor: "#2D81F7",
-                        boxShadow: "0 0 15px rgba(139, 92, 246, 0.5)",
+                        boxShadow: "none",
                         transition: "width 0.1s linear",
                         borderRadius: "999px"
                     }} />

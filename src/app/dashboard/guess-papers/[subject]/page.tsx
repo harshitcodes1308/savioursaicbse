@@ -220,7 +220,7 @@ export default function TYQExamPage() {
             <div style={{
               fontSize: 28, fontWeight: 800, fontFamily: "monospace",
               color: timeLeft <= 60 ? "#EF4444" : "var(--brand-green)",
-              textShadow: timeLeft <= 60 ? "0 0 12px rgba(239,68,68,0.5)" : "none",
+              textShadow: "none",
               animation: timeLeft <= 60 ? "pulse 1s infinite" : "none",
             }}>
               {formatTime(timeLeft)}
@@ -348,7 +348,7 @@ export default function TYQExamPage() {
             <div style={{
               fontSize: 28, fontWeight: 800, fontFamily: "monospace",
               color: isCriticalTime ? "#EF4444" : isLowTime ? "#F59E0B" : "#2D81F7",
-              textShadow: isCriticalTime ? "0 0 12px rgba(239,68,68,0.5)" : "none",
+              textShadow: "none",
               animation: isCriticalTime ? "pulse 1s infinite" : "none",
             }}>
               {formatTime(timeLeft)}

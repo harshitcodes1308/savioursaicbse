@@ -6,6 +6,7 @@ import { typography } from '@/lib/typography';
 import ReactMarkdown from 'react-markdown';
 import '../markdown-styles.css';
 import { useResponsive } from '@/hooks/useResponsive';
+import { AppIcon } from '@/components/ui/AppIcon';
 
 export default function NotesPage() {
     const { isMobile } = useResponsive();
@@ -37,12 +38,11 @@ export default function NotesPage() {
 
     const handleCreate = async () => {
         if (!title.trim() || !rawContent.trim()) return;
-
-        await createMutation.mutateAsync({
-            title,
-            content: rawContent,
-            subject: subject,
-        });
+        try {
+            await createMutation.mutateAsync({ title, content: rawContent, subject });
+        } catch (error) {
+            alert(error instanceof Error ? error.message : "Could not save the note.");
+        }
     };
 
     const hasNotes = notes && notes.length > 0;
@@ -53,16 +53,16 @@ export default function NotesPage() {
             <div style={{ marginBottom: '32px', display: 'flex', justifyContent: 'space-between', alignItems: isMobile ? 'flex-start' : 'center', flexDirection: isMobile ? 'column' : 'row', gap: isMobile ? 12 : 0 }}>
                 <div>
                     <h1 style={{ ...typography.display, fontSize: '32px', marginBottom: '8px' }}>
-                        📖 My Notes
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}><AppIcon name="notebook" size={22} color="var(--accent-gold)" /> My notes</span>
                     </h1>
-                    <p style={{ ...typography.text, fontSize: '16px', color: 'var(--text-muted)' }}>
+                    <p style={{ ...typography.text, fontSize: '16px', color: 'var(--text-secondary)' }}>
                         AI-powered notes with auto-generated flashcards
                     </p>
                 </div>
                 {hasNotes && (
                     <button
                         onClick={() => setIsCreating(true)}
-                        className="btn-primary"
+                        className="btn-gold"
                         style={{
                             ...typography.text,
                             padding: '12px 24px',
@@ -91,7 +91,7 @@ export default function NotesPage() {
                 }}>
                     <div className="dashboard-card" style={{ padding: '32px', maxWidth: '600px', width: '90%', maxHeight: '80vh', overflow: 'auto' }}>
                         <h2 style={{ ...typography.display, fontSize: '24px', marginBottom: '24px' }}>
-                            ✨ Create Smart Note
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7 }}><AppIcon name="sparkles" size={16} /> Create smart note</span>
                         </h2>
 
                         <div style={{ marginBottom: '16px' }}>
@@ -108,7 +108,7 @@ export default function NotesPage() {
                                     width: '100%',
                                     padding: '12px',
                                     backgroundColor: 'var(--bg-surface)',
-                                    border: '1px solid var(--border)',
+                                    border: '1px solid #374151',
                                     borderRadius: '8px',
                                     color: 'var(--text-primary)',
                                     fontSize: '16px',
@@ -124,13 +124,13 @@ export default function NotesPage() {
                                 type="text"
                                 value={subject}
                                 onChange={(e) => setSubject(e.target.value)}
-                                placeholder="e.g., Physics"
+                                placeholder="e.g., Science"
                                 style={{
                                     ...typography.text,
                                     width: '100%',
                                     padding: '12px',
                                     backgroundColor: 'var(--bg-surface)',
-                                    border: '1px solid var(--border)',
+                                    border: '1px solid #374151',
                                     borderRadius: '8px',
                                     color: 'var(--text-primary)',
                                     fontSize: '16px',
@@ -152,7 +152,7 @@ export default function NotesPage() {
                                     width: '100%',
                                     padding: '12px',
                                     backgroundColor: 'var(--bg-surface)',
-                                    border: '1px solid var(--border)',
+                                    border: '1px solid #374151',
                                     borderRadius: '8px',
                                     color: 'var(--text-primary)',
                                     fontSize: '14px',
@@ -168,8 +168,8 @@ export default function NotesPage() {
                                 style={{
                                     ...typography.text,
                                     padding: '12px 24px',
-                                    backgroundColor: createMutation.isPending ? 'var(--text-secondary)' : '#10B981',
-                                    color: 'var(--text-primary)',
+                                    backgroundColor: createMutation.isPending ? '#4B5563' : '#10B981',
+                                    color: '#FFF',
                                     border: 'none',
                                     borderRadius: '8px',
                                     cursor: createMutation.isPending ? 'wait' : 'pointer',
@@ -178,7 +178,7 @@ export default function NotesPage() {
                                     flex: 1,
                                 }}
                             >
-                                {createMutation.isPending ? '✨ AI is refining...' : '✨ Refine & Save'}
+                                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7 }}><AppIcon name={createMutation.isPending ? 'hourglass' : 'sparkles'} size={16} /> {createMutation.isPending ? 'AI is refining...' : 'Refine & save'}</span>
                             </button>
                             <button
                                 onClick={() => setIsCreating(false)}
@@ -217,7 +217,7 @@ export default function NotesPage() {
                                 <h2 style={{ ...typography.display, fontSize: '28px', marginBottom: '8px' }}>
                                     {selectedNote.title}
                                 </h2>
-                                <p style={{ ...typography.text, fontSize: '14px', color: 'var(--text-muted)' }}>
+                                <p style={{ ...typography.text, fontSize: '14px', color: 'var(--text-secondary)' }}>
                                     {new Date(selectedNote.createdAt).toLocaleDateString()}
                                 </p>
                             </div>
@@ -245,7 +245,7 @@ export default function NotesPage() {
                                         setCurrentCardIndex(0);
                                         setIsFlipped(false);
                                     }}
-                                    className="btn-primary"
+                                    className="btn-gold"
                                     style={{
                                         ...typography.text,
                                         padding: '12px 24px',
@@ -253,7 +253,7 @@ export default function NotesPage() {
                                         fontWeight: 600,
                                     }}
                                 >
-                                    🎴 Study Flashcards ({selectedNote.flashCards.length})
+                                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7 }}><AppIcon name="layers" size={16} /> Study flashcards ({selectedNote.flashCards.length})</span>
                                 </button>
                             )}
                             <button
@@ -266,14 +266,14 @@ export default function NotesPage() {
                                     ...typography.text,
                                     padding: '12px 24px',
                                     backgroundColor: '#EF4444',
-                                    color: 'var(--text-primary)',
+                                    color: '#FFF',
                                     border: 'none',
                                     borderRadius: '8px',
                                     cursor: 'pointer',
                                     fontSize: '16px',
                                 }}
                             >
-                                🗑 Delete
+                                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7 }}><AppIcon name="trash" size={16} /> Delete</span>
                             </button>
                         </div>
                     </div>
@@ -299,7 +299,7 @@ export default function NotesPage() {
                             <h3 style={{ ...typography.display, fontSize: '24px', color: 'var(--text-primary)', marginBottom: '8px' }}>
                                 Flashcards: {selectedNote.title}
                             </h3>
-                            <p style={{ ...typography.text, fontSize: '14px', color: 'var(--text-muted)' }}>
+                            <p style={{ ...typography.text, fontSize: '14px', color: 'var(--text-secondary)' }}>
                                 Card {currentCardIndex + 1} of {selectedNote.flashCards.length}
                             </p>
                         </div>
@@ -315,12 +315,12 @@ export default function NotesPage() {
                                 alignItems: 'center',
                                 justifyContent: 'center',
                                 cursor: 'pointer',
-                                border: '2px solid #08BD80',
+                                border: '2px solid #2D81F7',
                                 transition: 'transform 0.3s',
                             }}
                         >
                             <div style={{ textAlign: 'center' }}>
-                                <div style={{ fontSize: '14px', fontWeight: 600, color: 'var(--brand-green)', marginBottom: '16px' }}>
+                                <div style={{ fontSize: '14px', fontWeight: 600, color: '#2D81F7', marginBottom: '16px' }}>
                                     {isFlipped ? 'ANSWER' : 'QUESTION'}
                                 </div>
                                 <div style={{ ...typography.text, fontSize: '20px', lineHeight: '1.6' }}>
@@ -339,7 +339,7 @@ export default function NotesPage() {
                                     setIsFlipped(false);
                                 }}
                                 disabled={currentCardIndex === 0}
-                                className="btn-primary"
+                                className="btn-gold"
                                 style={{
                                     ...typography.text,
                                     padding: '12px 24px',
@@ -365,7 +365,7 @@ export default function NotesPage() {
                                     setIsFlipped(false);
                                 }}
                                 disabled={currentCardIndex === selectedNote.flashCards.length - 1}
-                                className="btn-primary"
+                                className="btn-gold"
                                 style={{
                                     ...typography.text,
                                     padding: '12px 24px',
@@ -383,16 +383,16 @@ export default function NotesPage() {
             {/* Notes Grid or Empty State */}
             {!hasNotes ? (
                 <div className="dashboard-card" style={{ padding: '64px', textAlign: 'center' }}>
-                    <div style={{ fontSize: '64px', marginBottom: '16px' }}>📝</div>
+                    <div style={{ width: 64, height: 64, borderRadius: 16, margin: '0 auto 18px', display: 'grid', placeItems: 'center', background: 'var(--accent-gold-glow)', border: '1px solid var(--accent-gold-border)', color: 'var(--accent-gold)' }}><AppIcon name="notebook" size={31} /></div>
                     <h3 style={{ ...typography.display, fontSize: '24px', marginBottom: '12px' }}>
                         Create Your First Smart Note
                     </h3>
-                    <p style={{ ...typography.text, fontSize: '16px', color: 'var(--text-muted)', marginBottom: '24px', maxWidth: '500px', margin: '0 auto 24px' }}>
+                    <p style={{ ...typography.text, fontSize: '16px', color: 'var(--text-secondary)', marginBottom: '24px', maxWidth: '500px', margin: '0 auto 24px' }}>
                         Type your raw notes and AI will beautifully format them with headings, bullet points, and emojis. Plus, get auto-generated flashcards!
                     </p>
                     <button
                         onClick={() => setIsCreating(true)}
-                        className="btn-primary"
+                        className="btn-gold"
                         style={{
                             ...typography.text,
                             padding: '16px 32px',
@@ -400,7 +400,7 @@ export default function NotesPage() {
                             fontWeight: 600,
                         }}
                     >
-                        ✨ Create Your First Note
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7 }}><AppIcon name="sparkles" size={16} /> Create your first note</span>
                     </button>
                 </div>
             ) : (
@@ -417,7 +417,7 @@ export default function NotesPage() {
                                 border: '2px solid transparent',
                             }}
                             onMouseOver={(e) => {
-                                e.currentTarget.style.borderColor = 'var(--brand-green)';
+                                e.currentTarget.style.borderColor = '#2D81F7';
                                 e.currentTarget.style.transform = 'translateY(-4px)';
                             }}
                             onMouseOut={(e) => {
@@ -428,16 +428,16 @@ export default function NotesPage() {
                             <h3 style={{ ...typography.display, fontSize: '18px', marginBottom: '8px' }}>
                                 {note.title}
                             </h3>
-                            <p style={{ ...typography.text, fontSize: '14px', color: 'var(--text-muted)', marginBottom: '12px', lineHeight: '1.4', maxHeight: '60px', overflow: 'hidden' }}>
+                            <p style={{ ...typography.text, fontSize: '14px', color: 'var(--text-secondary)', marginBottom: '12px', lineHeight: '1.4', maxHeight: '60px', overflow: 'hidden' }}>
                                 {note.content.substring(0, 100)}...
                             </p>
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                <span style={{ ...typography.text, fontSize: '12px', color: 'var(--text-secondary)' }}>
+                                <span style={{ ...typography.text, fontSize: '12px', color: 'var(--text-muted)' }}>
                                     {new Date(note.createdAt).toLocaleDateString()}
                                 </span>
                                 {note.flashCards && note.flashCards.length > 0 && (
-                                    <span style={{ ...typography.text, fontSize: '12px', color: 'var(--brand-green)', fontWeight: 600 }}>
-                                        🎴 {note.flashCards.length} cards
+                                    <span style={{ ...typography.text, fontSize: '12px', color: '#2D81F7', fontWeight: 600 }}>
+                                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><AppIcon name="layers" size={13} /> {note.flashCards.length} cards</span>
                                     </span>
                                 )}
                             </div>

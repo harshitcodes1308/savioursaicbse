@@ -4,6 +4,7 @@ import { trpc } from "@/lib/trpc/client";
 import { format } from "date-fns";
 import { typography } from "@/lib/typography";
 import { useResponsive } from "@/hooks/useResponsive";
+import { AppIcon } from "@/components/ui/AppIcon";
 
 export default function ActivityPage() {
     const { isMobile } = useResponsive();
@@ -25,24 +26,24 @@ export default function ActivityPage() {
         <div style={{ minHeight: "100vh", backgroundColor: "var(--bg-base)", padding: isMobile ? "12px" : "24px", boxSizing: "border-box" as const, overflowX: "hidden" as const }}>
             <div style={{ maxWidth: "1200px", margin: "0 auto" }}>
                 <h1 style={{ fontSize: "32px", fontWeight: "700", color: "var(--text-primary)", marginBottom: "8px" }}>
-                    📈 Study Activity
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: 9 }}><AppIcon name="trending-up" size={27} color="var(--accent-gold)" /> Study activity</span>
                 </h1>
-                <p style={{ color: "var(--text-muted)", fontSize: "16px", marginBottom: "32px" }}>
+                <p style={{ color: "var(--text-secondary)", fontSize: "16px", marginBottom: "32px" }}>
                     Track your daily study progress and completed topics
                 </p>
 
                 {sortedDates.length === 0 ? (
                     <div style={{
-                        backgroundColor: "#0E0E10",
+                        backgroundColor: "var(--bg-surface)",
                         borderRadius: "12px",
                         padding: "48px",
                         textAlign: "center"
                     }}>
-                        <div style={{ fontSize: "48px", marginBottom: "16px" }}>📚</div>
+                        <div style={{ width: 52, height: 52, borderRadius: 14, margin: "0 auto 16px", display: "grid", placeItems: "center", background: "var(--accent-gold-glow)", border: "1px solid var(--accent-gold-border)", color: "var(--accent-gold)" }}><AppIcon name="book" size={25} /></div>
                         <h3 style={{ fontSize: "20px", fontWeight: "600", color: "var(--text-primary)", marginBottom: "8px" }}>
                             No Activity Yet
                         </h3>
-                        <p style={{ color: "var(--text-muted)" }}>
+                        <p style={{ color: "var(--text-secondary)" }}>
                             Create a study plan to start tracking your activity
                         </p>
                     </div>
@@ -69,14 +70,14 @@ export default function ActivityPage() {
                                                     day: "numeric"
                                                 })}
                                             </h3>
-                                            <p style={{ fontSize: "14px", color: "var(--text-muted)", marginTop: "4px" }}>
+                                            <p style={{ fontSize: "14px", color: "var(--text-secondary)", marginTop: "4px" }}>
                                                 {completed} / {total} topics completed
                                             </p>
                                         </div>
                                         <div style={{
                                             fontSize: "24px",
                                             fontWeight: "700",
-                                            color: percentage === 100 ? "#10B981" : "var(--brand-green)"
+                                            color: percentage === 100 ? "#10B981" : "#2D81F7"
                                         }}>
                                             {percentage}%
                                         </div>
@@ -88,18 +89,18 @@ export default function ActivityPage() {
                                                 backgroundColor: "var(--bg-surface)",
                                                 borderRadius: "8px",
                                                 padding: "12px",
-                                                borderLeft: plan.completed ? "4px solid #10B981" : "4px solid var(--text-secondary)"
+                                                borderLeft: plan.completed ? "4px solid #10B981" : "4px solid #6B7280"
                                             }}>
                                                 <div style={{
                                                     fontSize: "14px",
                                                     fontWeight: "600",
-                                                    color: plan.completed ? "#10B981" : "var(--text-muted)",
+                                                    color: plan.completed ? "#10B981" : "#9CA3AF",
                                                     marginBottom: "4px"
                                                 }}>
-                                                    {plan.completed ? "✅" : "⏳"} {plan.topicName || plan.chapter?.name}
+                                                    <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><AppIcon name={plan.completed ? "check-circle" : "hourglass"} size={14} /> {plan.topicName || plan.chapter?.name}</span>
                                                 </div>
-                                                <div style={{ fontSize: "12px", color: "var(--text-secondary)" }}>
-                                                    {plan.subject?.icon} {plan.subject?.name}
+                                                <div style={{ fontSize: "12px", color: "var(--text-muted)" }}>
+                                                    <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><AppIcon name="book" size={12} /> {plan.subject?.name}</span>
                                                 </div>
                                             </div>
                                         ))}

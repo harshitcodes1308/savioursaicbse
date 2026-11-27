@@ -504,9 +504,7 @@ export default function EbookViewerPage() {
           paddingLeft: isMobile ? 8 : 16,
           paddingRight: isMobile ? 8 : 16,
           paddingBottom: BOTTOM_BAR_HEIGHT + 24,
-          background: isFullscreen
-            ? "radial-gradient(ellipse at center, rgba(45,129,247,0.03) 0%, transparent 70%)"
-            : "none",
+          background: "none",
           marginTop: isFullscreen && toolbarVisible ? 56 : 0,
           position: "relative",
         }}
@@ -666,7 +664,7 @@ export default function EbookViewerPage() {
               background: `linear-gradient(90deg, ${ebook.color}, var(--accent-gold))`,
               transition: "width 0.3s ease",
               borderRadius: "0 2px 2px 0",
-              boxShadow: `0 0 8px ${ebook.color}40`,
+              boxShadow: "none",
             }}
           />
         </div>

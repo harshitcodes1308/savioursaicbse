@@ -7,21 +7,22 @@ import { LNB_CHEMISTRY_SETS } from "@/data/lnb-chemistry-data";
 import { useResponsive } from "@/hooks/useResponsive";
 import { trpc } from "@/lib/trpc/client";
 import { UpgradePrompt } from "@/components/UpgradePrompt";
+import { AppIcon, type AppIconName } from "@/components/ui/AppIcon";
 
 type TabKey = "numericals" | "formulas" | "definitions";
 
-const TABS: { key: TabKey; icon: string; label: string; countKey: keyof LNBSet }[] = [
-  { key: "numericals", icon: "🔢", label: "Numericals", countKey: "numericals" },
-  { key: "formulas", icon: "📐", label: "Formulas", countKey: "formulas" },
-  { key: "definitions", icon: "📖", label: "Definitions", countKey: "definitions" },
+const TABS: { key: TabKey; icon: AppIconName; label: string; countKey: keyof LNBSet }[] = [
+  { key: "numericals", icon: "calculator", label: "Numericals", countKey: "numericals" },
+  { key: "formulas", icon: "flask", label: "Formulas", countKey: "formulas" },
+  { key: "definitions", icon: "book", label: "Definitions", countKey: "definitions" },
 ];
 
 function getMotivation(pct: number): string {
-  if (pct >= 100) return "You're ready. Sleep well. 😴";
-  if (pct >= 75) return "Almost there, legend 🌙";
-  if (pct >= 50) return "More than halfway there! 🚀";
-  if (pct >= 25) return "You're warming up 🔥";
-  return "Let's get started 💪";
+  if (pct >= 100) return "You're ready. Sleep well.";
+  if (pct >= 75) return "Almost there.";
+  if (pct >= 50) return "More than halfway there.";
+  if (pct >= 25) return "You're warming up.";
+  return "Let's get started.";
 }
 
 export default function LastNightBeforePage() {
@@ -127,14 +128,14 @@ export default function LastNightBeforePage() {
   };
 
   if (sessionLoading) {
-    return <div style={{ minHeight: "100vh", background: "#0D1117", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--text-secondary)" }}>Loading...</div>;
+    return <div style={{ minHeight: "100vh", background: "var(--bg-surface)", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--text-muted)" }}>Loading...</div>;
   }
   
   if (phase === "select_subject") {
     return (
-      <div style={{ minHeight: "100vh", background: "#0D1117", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: 24 }}>
+      <div style={{ minHeight: "100vh", background: "var(--bg-surface)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: 24 }}>
         <h1 style={{ fontSize: 36, fontWeight: 900, color: "var(--text-primary)", marginBottom: 8, textAlign: "center" }}>Last Night Before</h1>
-        <p style={{ fontSize: 16, color: "var(--text-muted)", marginBottom: 48, textAlign: "center" }}>Select a subject to begin your final revision sprint.</p>
+        <p style={{ fontSize: 16, color: "var(--text-secondary)", marginBottom: 48, textAlign: "center" }}>Select a subject to begin your final revision sprint.</p>
         
         <div style={{ display: "flex", gap: 24, flexDirection: isMobile ? "column" : "row", width: "100%", maxWidth: 640 }}>
           <button onClick={() => handleSelectSubject("Physics")} style={{
@@ -145,7 +146,7 @@ export default function LastNightBeforePage() {
           }}
           onMouseEnter={(e) => { e.currentTarget.style.transform = "translateY(-4px)"; e.currentTarget.style.boxShadow = "0 12px 24px rgba(245,158,11,0.15)"; }}
           onMouseLeave={(e) => { e.currentTarget.style.transform = "translateY(0)"; e.currentTarget.style.boxShadow = "none"; }}>
-            <div style={{ fontSize: 48, marginBottom: 16 }}>⚡</div>
+            <AppIcon name="zap" size={42} color="#F59E0B" />
             <div style={{ fontSize: 24, fontWeight: 800, color: "#F59E0B" }}>Physics</div>
           </button>
           
@@ -157,15 +158,15 @@ export default function LastNightBeforePage() {
           }}
           onMouseEnter={(e) => { e.currentTarget.style.transform = "translateY(-4px)"; e.currentTarget.style.boxShadow = "0 12px 24px rgba(16,185,129,0.15)"; }}
           onMouseLeave={(e) => { e.currentTarget.style.transform = "translateY(0)"; e.currentTarget.style.boxShadow = "none"; }}>
-            <div style={{ fontSize: 48, marginBottom: 16 }}>🧪</div>
+            <AppIcon name="flask" size={42} color="#10B981" />
             <div style={{ fontSize: 24, fontWeight: 800, color: "#10B981" }}>Chemistry</div>
           </button>
         </div>
 
         <button onClick={() => router.push("/dashboard")} style={{
           marginTop: 48,
-          background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.08)",
-          borderRadius: 10, padding: "10px 20px", color: "var(--text-muted)", fontSize: 14,
+          background: "var(--bg-elevated)", border: "1px solid var(--border)",
+          borderRadius: 10, padding: "10px 20px", color: "var(--text-secondary)", fontSize: 14,
           cursor: "pointer", fontWeight: 600,
         }}>
           ← Back to Dashboard
@@ -189,7 +190,7 @@ export default function LastNightBeforePage() {
     return (
       <div style={{
         minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
-        background: "radial-gradient(ellipse at 30% 20%, rgba(245,158,11,0.08) 0%, transparent 50%), radial-gradient(ellipse at 70% 80%, rgba(59,130,246,0.06) 0%, transparent 50%), #0D1117",
+        background: "var(--bg-base)",
         padding: isMobile ? "24px 16px" : "48px",
         position: "relative", overflow: "hidden",
         opacity: animateIn ? 1 : 0, transition: "opacity 0.8s ease",
@@ -204,14 +205,12 @@ export default function LastNightBeforePage() {
         )}
 
         {/* Floating orbs */}
-        <div style={{ position:"absolute", top:"10%", left:"10%", width:250, height:250, borderRadius:"50%", background:"radial-gradient(circle,rgba(245,158,11,0.06),transparent 70%)", pointerEvents:"none", animation:"float 8s ease-in-out infinite" }} />
-        <div style={{ position:"absolute", bottom:"15%", right:"15%", width:300, height:300, borderRadius:"50%", background:"radial-gradient(circle,rgba(59,130,246,0.05),transparent 70%)", pointerEvents:"none", animation:"float 8s ease-in-out infinite 3s" }} />
 
         {/* Clock icon */}
         <div style={{
           fontSize: isMobile ? 56 : 72, marginBottom: 24,
           animation: "pulse 2s ease-in-out infinite",
-        }}>⏰</div>
+        }}><AppIcon name="clock" size={isMobile ? 52 : 64} color="#F59E0B" /></div>
 
         {/* Set number */}
         <div style={{
@@ -223,7 +222,7 @@ export default function LastNightBeforePage() {
 
         <h1 style={{
           fontSize: isMobile ? 32 : 48, fontWeight: 900, textAlign: "center",
-          background: "linear-gradient(135deg, var(--text-primary) 30%, #F59E0B)",
+          background: "linear-gradient(135deg, #FFF 30%, #F59E0B)",
           WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent",
           marginBottom: 8, lineHeight: 1.2,
         }}>
@@ -231,14 +230,14 @@ export default function LastNightBeforePage() {
         </h1>
 
         <p style={{
-          fontSize: isMobile ? 18 : 22, color: "var(--text-muted)", marginBottom: 8,
+          fontSize: isMobile ? 18 : 22, color: "var(--text-secondary)", marginBottom: 8,
           textAlign: "center",
         }}>
-          You&apos;ve got this. 🔥
+          You&apos;ve got this.
         </p>
 
         <p style={{
-          fontSize: 14, color: "var(--text-secondary)", marginBottom: 32, textAlign: "center",
+          fontSize: 14, color: "var(--text-muted)", marginBottom: 32, textAlign: "center",
         }}>
           {currentSet.subject} · 60 items to revise
         </p>
@@ -249,17 +248,17 @@ export default function LastNightBeforePage() {
           gap: 12, marginBottom: 36, width: "100%", maxWidth: 440,
         }}>
           {[
-            { icon: "🔢", count: 30, label: "Numericals" },
-            { icon: "📐", count: 20, label: "Formulas" },
-            { icon: "📖", count: 10, label: "Definitions" },
+            { icon: "calculator" as AppIconName, count: 30, label: "Numericals" },
+            { icon: "flask" as AppIconName, count: 20, label: "Formulas" },
+            { icon: "book" as AppIconName, count: 10, label: "Definitions" },
           ].map((s) => (
             <div key={s.label} style={{
-              background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.06)",
+              background: "var(--bg-elevated)", border: "1px solid var(--border)",
               borderRadius: 14, padding: "14px 12px", textAlign: "center",
             }}>
-              <div style={{ fontSize: 22, marginBottom: 4 }}>{s.icon}</div>
-              <div style={{ fontSize: 20, fontWeight: 800, color: "#F5F5F5" }}>{s.count}</div>
-              <div style={{ fontSize: 11, color: "var(--text-secondary)", marginTop: 2 }}>{s.label}</div>
+              <div style={{ display: "flex", justifyContent: "center", marginBottom: 6 }}><AppIcon name={s.icon} size={20} color="#F59E0B" /></div>
+              <div style={{ fontSize: 20, fontWeight: 800, color: "var(--text-primary)" }}>{s.count}</div>
+              <div style={{ fontSize: 11, color: "var(--text-muted)", marginTop: 2 }}>{s.label}</div>
             </div>
           ))}
         </div>
@@ -267,9 +266,8 @@ export default function LastNightBeforePage() {
         {/* CTA */}
         <button onClick={() => setPhase("revise")} style={{
           padding: "16px 48px", fontSize: 16, fontWeight: 700,
-          background: "linear-gradient(135deg, #F59E0B, #D97706)",
-          color: "#000", border: "none", borderRadius: 14, cursor: "pointer",
-          boxShadow: "0 8px 32px rgba(245,158,11,0.3)",
+          background: "rgba(245,158,11,.12)",
+          color: "#FBBF24", border: "1px solid rgba(245,158,11,.35)", borderRadius: 14, cursor: "pointer",
           transition: "all 0.3s ease", letterSpacing: 0.3, marginBottom: 16,
         }}>
           Start Revising →
@@ -277,10 +275,10 @@ export default function LastNightBeforePage() {
 
         {/* Reroll link */}
         <button onClick={attemptRerollLinkClick} style={{
-          background: "none", border: "none", color: "var(--text-secondary)", fontSize: 13,
+          background: "none", border: "none", color: "var(--text-muted)", fontSize: 13,
           cursor: "pointer", textDecoration: "underline", padding: 8,
         }}>
-          {(subject === "Chemistry" && !isPaid && !lnbChemistryUnlocked) ? "🔒 Unlock 4 more sets for ₹19" : (!isPaid && subject === "Physics") ? "🔒 Pro: Re-roll for a different set" : "Re-roll Set"}
+          {(subject === "Chemistry" && !isPaid && !lnbChemistryUnlocked) ? "Unlock 4 more sets for ₹19" : (!isPaid && subject === "Physics") ? "Pro: Re-roll for a different set" : "Re-roll Set"}
         </button>
 
         {/* Reroll confirmation */}
@@ -291,27 +289,27 @@ export default function LastNightBeforePage() {
             zIndex: 1000, padding: 24,
           }}>
             <div style={{
-              background: "#161B22", border: "1px solid rgba(245,158,11,0.2)",
+              background: "var(--bg-surface)", border: "1px solid rgba(245,158,11,0.2)",
               borderRadius: 20, padding: 32, maxWidth: 380, width: "100%", textAlign: "center",
             }}>
-              <div style={{ fontSize: 36, marginBottom: 12 }}>🎲</div>
-              <h3 style={{ fontSize: 18, fontWeight: 700, color: "#F5F5F5", marginBottom: 8 }}>
+              <AppIcon name="dice" size={32} color="#F59E0B" />
+              <h3 style={{ fontSize: 18, fontWeight: 700, color: "var(--text-primary)", marginBottom: 8 }}>
                 Get a different set?
               </h3>
-              <p style={{ fontSize: 13, color: "var(--text-muted)", marginBottom: 24 }}>
+              <p style={{ fontSize: 13, color: "var(--text-secondary)", marginBottom: 24 }}>
                 Your current progress will be reset.
               </p>
               <div style={{ display: "flex", gap: 12 }}>
                 <button onClick={() => setShowReroll(false)} style={{
-                  flex: 1, padding: 12, background: "rgba(255,255,255,0.05)",
-                  border: "1px solid rgba(255,255,255,0.1)", borderRadius: 12,
-                  color: "var(--text-muted)", fontSize: 14, fontWeight: 600, cursor: "pointer",
+                  flex: 1, padding: 12, background: "var(--bg-elevated)",
+                  border: "1px solid var(--border)", borderRadius: 12,
+                  color: "var(--text-secondary)", fontSize: 14, fontWeight: 600, cursor: "pointer",
                 }}>Cancel</button>
                 <button onClick={handleReroll} style={{
-                  flex: 1, padding: 12, background: "linear-gradient(135deg,#F59E0B,#D97706)",
-                  border: "none", borderRadius: 12, color: "#000", fontSize: 14,
+                  flex: 1, padding: 12, background: "rgba(245,158,11,.12)",
+                  border: "1px solid rgba(245,158,11,.35)", borderRadius: 12, color: "#FBBF24", fontSize: 14,
                   fontWeight: 700, cursor: "pointer",
-                }}>Re-roll 🎲</button>
+                }}>Re-roll</button>
               </div>
             </div>
           </div>
@@ -328,31 +326,31 @@ export default function LastNightBeforePage() {
   // ═══════════════ REVISION SCREEN ═══════════════
   return (
     <div style={{
-      minHeight: "100vh", background: "#0D1117",
+      minHeight: "100vh", background: "var(--bg-surface)",
       paddingBottom: isMobile ? 100 : 80,
     }}>
       {/* Header */}
       <div style={{
         padding: isMobile ? "16px" : "20px 32px",
-        borderBottom: "1px solid rgba(255,255,255,0.06)",
+        borderBottom: "1px solid var(--border)",
         display: "flex", alignItems: "center", justifyContent: "space-between",
         flexWrap: "wrap", gap: 12,
-        position: "sticky", top: 0, background: "rgba(13,17,23,0.95)",
+        position: "sticky", top: 0, background: "var(--bg-surface)",
         backdropFilter: "blur(12px)", zIndex: 50,
       }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <button onClick={() => setPhase("select_subject")} style={{
-            background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.08)",
-            borderRadius: 10, padding: "8px 12px", color: "var(--text-muted)", fontSize: 13,
+            background: "var(--bg-elevated)", border: "1px solid var(--border)",
+            borderRadius: 10, padding: "8px 12px", color: "var(--text-secondary)", fontSize: 13,
             cursor: "pointer", fontWeight: 600,
           }}>
             ← Back
           </button>
           <div>
-            <div style={{ fontSize: isMobile ? 15 : 17, fontWeight: 800, color: "#F5F5F5" }}>
-              🌙 Last Night Before
+            <div style={{ fontSize: isMobile ? 15 : 17, fontWeight: 800, color: "var(--text-primary)" }}>
+              Last Night Before
             </div>
-            <div style={{ fontSize: 12, color: "var(--text-secondary)" }}>
+            <div style={{ fontSize: 12, color: "var(--text-muted)" }}>
               Set #{currentSet.setId} · {currentSet.subject}
             </div>
           </div>
@@ -360,7 +358,7 @@ export default function LastNightBeforePage() {
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <div style={{
             fontSize: 13, fontWeight: 700,
-            color: pct >= 75 ? "#10B981" : pct >= 50 ? "#F59E0B" : "var(--text-secondary)",
+            color: pct >= 75 ? "#10B981" : pct >= 50 ? "#F59E0B" : "#6B7280",
           }}>
             {pct}% done
           </div>
@@ -368,7 +366,7 @@ export default function LastNightBeforePage() {
             background: "none", border: "1px solid rgba(245,158,11,0.2)",
             borderRadius: 8, padding: "6px 12px", color: "#F59E0B",
             fontSize: 12, cursor: "pointer", fontWeight: 600,
-          }}>🎲 Re-roll</button>
+          }}><span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><AppIcon name="dice" size={13} /> Re-roll</span></button>
         </div>
       </div>
 
@@ -377,7 +375,7 @@ export default function LastNightBeforePage() {
         display: "flex", gap: isMobile ? 4 : 8,
         padding: isMobile ? "12px 12px" : "16px 32px",
         position: "sticky", top: isMobile ? 62 : 66,
-        background: "rgba(13,17,23,0.95)", backdropFilter: "blur(12px)",
+        background: "var(--bg-surface)", backdropFilter: "blur(12px)",
         zIndex: 49, borderBottom: "1px solid rgba(255,255,255,0.04)",
         overflowX: "auto",
       }}>
@@ -392,11 +390,11 @@ export default function LastNightBeforePage() {
               borderRadius: 12, border: "none", cursor: "pointer",
               fontSize: isMobile ? 11 : 13, fontWeight: 700, whiteSpace: "nowrap",
               background: isActive ? "rgba(245,158,11,0.12)" : "rgba(255,255,255,0.03)",
-              color: isActive ? "#F59E0B" : "var(--text-secondary)",
+              color: isActive ? "#F59E0B" : "#6B7280",
               borderBottom: isActive ? "2px solid #F59E0B" : "2px solid transparent",
               transition: "all 0.2s ease",
             }}>
-              {tab.icon} {isMobile ? "" : tab.label} {tabDone}/{count}
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><AppIcon name={tab.icon} size={14} />{isMobile ? "" : tab.label} {tabDone}/{count}</span>
             </button>
           );
         })}
@@ -410,7 +408,7 @@ export default function LastNightBeforePage() {
         {/* Progress bar */}
         <div style={{ marginBottom: 20 }}>
           <div style={{
-            height: 6, background: "rgba(255,255,255,0.06)", borderRadius: 3, overflow: "hidden",
+            height: 6, background: "var(--bg-elevated)", borderRadius: 3, overflow: "hidden",
           }}>
             <div style={{
               height: "100%", borderRadius: 3, transition: "width 0.5s ease",
@@ -418,7 +416,7 @@ export default function LastNightBeforePage() {
               background: pct >= 75 ? "linear-gradient(90deg,#10B981,#34D399)" :
                           pct >= 50 ? "linear-gradient(90deg,#F59E0B,#FBBF24)" :
                                       "linear-gradient(90deg,#3B82F6,#60A5FA)",
-              boxShadow: pct > 0 ? `0 0 12px ${pct >= 75 ? "rgba(16,185,129,0.4)" : pct >= 50 ? "rgba(245,158,11,0.4)" : "rgba(59,130,246,0.4)"}` : "none",
+              boxShadow: "none",
             }} />
           </div>
         </div>
@@ -428,22 +426,22 @@ export default function LastNightBeforePage() {
           <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
             {currentSet.numericals.map((n, idx) => (
               <div key={n.id} style={{
-                background: done[n.id] ? "rgba(16,185,129,0.06)" : "rgba(255,255,255,0.02)",
-                border: `1px solid ${done[n.id] ? "rgba(16,185,129,0.15)" : "rgba(255,255,255,0.06)"}`,
+                background: done[n.id] ? "rgba(16,185,129,0.06)" : "var(--bg-elevated)",
+                border: `1px solid ${done[n.id] ? "rgba(16,185,129,0.15)" : "var(--border)"}`,
                 borderRadius: 16, padding: isMobile ? 16 : 20,
                 transition: "all 0.3s ease",
               }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12 }}>
                   <div style={{ flex: 1 }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8, flexWrap: "wrap" }}>
-                      <span style={{ fontSize: 12, fontWeight: 700, color: "var(--text-secondary)" }}>#{idx + 1}</span>
+                      <span style={{ fontSize: 12, fontWeight: 700, color: "var(--text-muted)" }}>#{idx + 1}</span>
                       <span style={{
                         fontSize: 11, fontWeight: 600, padding: "3px 10px", borderRadius: 20,
                         background: "rgba(59,130,246,0.1)", color: "#60A5FA",
                       }}>{n.topic}</span>
                     </div>
-                    <h4 style={{ fontSize: 15, fontWeight: 700, color: "#E5E7EB", marginBottom: 8 }}>{n.title}</h4>
-                    <p style={{ fontSize: 14, color: "var(--text-muted)", lineHeight: 1.6, marginBottom: 12 }}>{n.question}</p>
+                    <h4 style={{ fontSize: 15, fontWeight: 700, color: "var(--text-primary)", marginBottom: 8 }}>{n.title}</h4>
+                    <p style={{ fontSize: 14, color: "var(--text-secondary)", lineHeight: 1.6, marginBottom: 12 }}>{n.question}</p>
                     <button onClick={() => toggleRevealed(n.id)} style={{
                       background: revealed[n.id] ? "rgba(16,185,129,0.08)" : "rgba(245,158,11,0.08)",
                       border: `1px solid ${revealed[n.id] ? "rgba(16,185,129,0.2)" : "rgba(245,158,11,0.2)"}`,
@@ -463,8 +461,8 @@ export default function LastNightBeforePage() {
                   </div>
                   <button onClick={() => toggleDone(n.id)} style={{
                     width: 36, height: 36, borderRadius: 10, border: "none", cursor: "pointer",
-                    background: done[n.id] ? "#10B981" : "rgba(255,255,255,0.05)",
-                    color: done[n.id] ? "var(--text-primary)" : "var(--text-secondary)", fontSize: 16,
+                    background: done[n.id] ? "#10B981" : "var(--bg-elevated)",
+                    color: done[n.id] ? "#FFF" : "#6B7280", fontSize: 16,
                     display: "flex", alignItems: "center", justifyContent: "center",
                     flexShrink: 0, transition: "all 0.2s ease",
                     boxShadow: done[n.id] ? "0 4px 12px rgba(16,185,129,0.3)" : "none",
@@ -482,29 +480,29 @@ export default function LastNightBeforePage() {
           <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr", gap: 12 }}>
             {currentSet.formulas.map((f) => (
               <div key={f.id} style={{
-                background: done[f.id] ? "rgba(16,185,129,0.06)" : "rgba(255,255,255,0.02)",
-                border: `1px solid ${done[f.id] ? "rgba(16,185,129,0.15)" : "rgba(255,255,255,0.06)"}`,
+                background: done[f.id] ? "rgba(16,185,129,0.06)" : "var(--bg-elevated)",
+                border: `1px solid ${done[f.id] ? "rgba(16,185,129,0.15)" : "var(--border)"}`,
                 borderRadius: 16, padding: isMobile ? 16 : 20,
                 display: "flex", flexDirection: "column", justifyContent: "space-between",
               }}>
                 <div>
                   <span style={{
                     fontSize: 11, fontWeight: 600, padding: "3px 10px", borderRadius: 20,
-                    background: "rgba(8,189,128,0.10)", color: "#2D81F7",
+                    background: "rgba(139,92,246,0.1)", color: "#5B9DF9",
                   }}>{f.topic}</span>
                   <div style={{
-                    fontSize: isMobile ? 20 : 24, fontWeight: 900, color: "#F5F5F5",
+                    fontSize: isMobile ? 20 : 24, fontWeight: 900, color: "var(--text-primary)",
                     marginTop: 14, marginBottom: 8, fontFamily: "monospace", letterSpacing: 0.5,
                   }}>
                     {f.formula}
                   </div>
-                  <p style={{ fontSize: 13, color: "var(--text-muted)", margin: 0 }}>{f.name}</p>
+                  <p style={{ fontSize: 13, color: "var(--text-secondary)", margin: 0 }}>{f.name}</p>
                 </div>
                 <div style={{ marginTop: 14, display: "flex", justifyContent: "flex-end" }}>
                   <button onClick={() => toggleDone(f.id)} style={{
                     padding: "6px 14px", borderRadius: 8, border: "none", cursor: "pointer",
-                    background: done[f.id] ? "#10B981" : "rgba(255,255,255,0.05)",
-                    color: done[f.id] ? "var(--text-primary)" : "var(--text-secondary)", fontSize: 12, fontWeight: 600,
+                    background: done[f.id] ? "#10B981" : "var(--bg-elevated)",
+                    color: done[f.id] ? "#FFF" : "#6B7280", fontSize: 12, fontWeight: 600,
                     transition: "all 0.2s ease",
                   }}>
                     {done[f.id] ? "✓ Done" : "Mark Done"}
@@ -520,18 +518,18 @@ export default function LastNightBeforePage() {
           <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
             {currentSet.definitions.map((d) => (
               <div key={d.id} style={{
-                background: done[d.id] ? "rgba(16,185,129,0.06)" : "rgba(255,255,255,0.02)",
-                border: `1px solid ${done[d.id] ? "rgba(16,185,129,0.15)" : "rgba(255,255,255,0.06)"}`,
+                background: done[d.id] ? "rgba(16,185,129,0.06)" : "var(--bg-elevated)",
+                border: `1px solid ${done[d.id] ? "rgba(16,185,129,0.15)" : "var(--border)"}`,
                 borderRadius: 16, padding: isMobile ? 16 : 20,
               }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12 }}>
                   <div style={{ flex: 1 }}>
-                    <h4 style={{ fontSize: 17, fontWeight: 800, color: "#F5F5F5", marginBottom: 8 }}>{d.term}</h4>
+                    <h4 style={{ fontSize: 17, fontWeight: 800, color: "var(--text-primary)", marginBottom: 8 }}>{d.term}</h4>
                     <button onClick={() => toggleRevealed(d.id)} style={{
-                      background: revealed[d.id] ? "rgba(8,189,128,0.08)" : "rgba(245,158,11,0.08)",
-                      border: `1px solid ${revealed[d.id] ? "rgba(8,189,128,0.12)" : "rgba(245,158,11,0.2)"}`,
+                      background: revealed[d.id] ? "rgba(139,92,246,0.08)" : "rgba(245,158,11,0.08)",
+                      border: `1px solid ${revealed[d.id] ? "rgba(139,92,246,0.2)" : "rgba(245,158,11,0.2)"}`,
                       borderRadius: 10, padding: "8px 14px", fontSize: 12, fontWeight: 600,
-                      color: revealed[d.id] ? "#2D81F7" : "#FBBF24", cursor: "pointer",
+                      color: revealed[d.id] ? "#5B9DF9" : "#FBBF24", cursor: "pointer",
                       marginBottom: revealed[d.id] ? 12 : 0,
                     }}>
                       {revealed[d.id] ? "Hide Definition ▲" : "Reveal Definition ▼"}
@@ -542,8 +540,8 @@ export default function LastNightBeforePage() {
                   </div>
                   <button onClick={() => toggleDone(d.id)} style={{
                     width: 36, height: 36, borderRadius: 10, border: "none", cursor: "pointer",
-                    background: done[d.id] ? "#10B981" : "rgba(255,255,255,0.05)",
-                    color: done[d.id] ? "var(--text-primary)" : "var(--text-secondary)", fontSize: 16,
+                    background: done[d.id] ? "#10B981" : "var(--bg-elevated)",
+                    color: done[d.id] ? "#FFF" : "#6B7280", fontSize: 16,
                     display: "flex", alignItems: "center", justifyContent: "center",
                     flexShrink: 0, transition: "all 0.2s ease",
                   }}>
@@ -559,8 +557,8 @@ export default function LastNightBeforePage() {
       {/* ══ STICKY FOOTER ══ */}
       <div style={{
         position: "fixed", bottom: 0, left: 0, right: 0, zIndex: 100,
-        background: "rgba(13,17,23,0.95)", backdropFilter: "blur(12px)",
-        borderTop: "1px solid rgba(255,255,255,0.06)",
+        background: "var(--bg-surface)", backdropFilter: "blur(12px)",
+        borderTop: "1px solid var(--border)",
         padding: isMobile ? "10px 12px" : "12px 32px",
       }}>
         <div style={{
@@ -569,15 +567,15 @@ export default function LastNightBeforePage() {
         }}>
           <div style={{
             display: "flex", gap: isMobile ? 8 : 16, fontSize: isMobile ? 11 : 13,
-            color: "var(--text-muted)", flexWrap: "wrap",
+            color: "var(--text-secondary)", flexWrap: "wrap",
           }}>
-            <span>✅ <strong style={{ color: numDone === 30 ? "#10B981" : "#E5E7EB" }}>{numDone}/30</strong> Num</span>
-            <span>✅ <strong style={{ color: frmDone === 20 ? "#10B981" : "#E5E7EB" }}>{frmDone}/20</strong> Form</span>
-            <span>✅ <strong style={{ color: defDone === 10 ? "#10B981" : "#E5E7EB" }}>{defDone}/10</strong> Def</span>
+            <span><strong style={{ color: numDone === 30 ? "#10B981" : "#E5E7EB" }}>{numDone}/30</strong> Num</span>
+            <span><strong style={{ color: frmDone === 20 ? "#10B981" : "#E5E7EB" }}>{frmDone}/20</strong> Form</span>
+            <span><strong style={{ color: defDone === 10 ? "#10B981" : "#E5E7EB" }}>{defDone}/10</strong> Def</span>
           </div>
           <div style={{
             fontSize: isMobile ? 12 : 13, fontWeight: 700,
-            color: pct >= 100 ? "#10B981" : pct >= 75 ? "#FBBF24" : pct >= 50 ? "#F59E0B" : "var(--text-secondary)",
+            color: pct >= 100 ? "#10B981" : pct >= 75 ? "#FBBF24" : pct >= 50 ? "#F59E0B" : "#6B7280",
           }}>
             {getMotivation(pct)}
           </div>

@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { signOut } from "@/lib/sign-out";
+import { AppIcon } from "@/components/ui/AppIcon";
 import { trpc } from "@/lib/trpc/client";
 import { useEffect, useMemo, useState } from "react";
 import { useResponsive } from "@/hooks/useResponsive";
@@ -13,7 +14,6 @@ import {
   Target,
   BookOpen,
   Video,
-  Presentation,
   Brain,
   Timer,
   Calculator,
@@ -197,7 +197,6 @@ export default function DashboardPage() {
         { flag: "flipTheQuestion" as const, label: "Flip the Question", desc: "Reverse-engineer from answers", path: "/dashboard/flip-the-question", icon: RefreshCw, tagline: "See questions from the other side", isPremium: true },
         { flag: "focusMode" as const, label: "Focus Mode", desc: "Distraction-free deep work", path: "/dashboard/focus", icon: Compass, tagline: "Where deep work happens" },
         { flag: "todoList" as const, label: "Monthly Mission", desc: "12-month CBSE board prep checklist", path: "/dashboard/todo", icon: Target, tagline: "One month at a time", isPremium: true },
-        { flag: "webinar" as const, label: "Live Webinar", desc: "Free live sessions with our mentors", path: "/dashboard/webinar", icon: Presentation, tagline: "Your questions, answered live." },
         { flag: "chronoScroll" as const, label: "ChronoScroll", desc: "Scroll through history, snap dates", path: "/dashboard/chronoscroll", icon: Timer, tagline: "Scroll. Snap. Remember.", isPremium: true },
         { flag: "numericalMastery" as const, label: "Numerical Mastery", desc: "Physics formulas, solved examples & PYQs", path: "/dashboard/numerical-mastery", icon: Calculator, tagline: "Every formula, every numerical, mastered." },
         { flag: "dateBattleArena" as const, label: "Date Battle Arena", desc: "Gamified history dates, 60-second battles", path: "/dashboard/date-battle", icon: Swords, tagline: "Speed meets memory in the arena.", isPremium: true },
@@ -282,7 +281,7 @@ export default function DashboardPage() {
                                 color: paymentWarning === "EXPIRED" ? "#ef4444" : paymentWarning === "EXPIRING_SOON" ? "#2D81F7" : "#f59e0b",
                                 lineHeight: 1,
                             }}>
-                                {paymentWarning === "EXPIRING_SOON" ? "🔔" : "⚠"}
+                                <AppIcon name="alert" size={16} />
                             </div>
                             <div>
                                 <div style={{
@@ -551,7 +550,7 @@ export default function DashboardPage() {
                                                 letterSpacing: "0.1em", textTransform: "uppercase",
                                                 display: "flex", alignItems: "center", gap: 3,
                                             }}>
-                                                <span style={{ fontSize: 10 }}>🔒</span> PRO
+                                                <AppIcon name="lock" size={10} /> PRO
                                             </div>
                                         )}
                                     </div>

@@ -5,6 +5,7 @@ import { trpc } from "@/lib/trpc/client";
 import dynamic from "next/dynamic";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { AppIcon, type AppIconName } from "@/components/ui/AppIcon";
 
 // Dynamically import CodeMirror (client-only, no SSR)
 const CodeMirrorEditor = dynamic(
@@ -69,8 +70,8 @@ const C = {
   card: "var(--bg-surface)",
   cardBorder: "var(--bg-border)",
   surface: "var(--bg-elevated, #1A1A24)",
-  accent: "var(--brand-green)",
-  accentGlow: "rgba(8,189,128,0.18)",
+  accent: "#2D81F7",
+  accentGlow: "rgba(139,92,246,0.25)",
   green: "#10b981",
   greenGlow: "rgba(16,185,129,0.2)",
   red: "#ef4444",
@@ -79,7 +80,7 @@ const C = {
   yellowGlow: "var(--accent-gold-glow)",
   blue: "#3b82f6",
   blueGlow: "rgba(59,130,246,0.15)",
-  pink: "#2D81F7",
+  pink: "#ec4899",
   text: "var(--text-primary)",
   textMid: "var(--text-secondary)",
   textDim: "var(--text-muted)",
@@ -156,8 +157,8 @@ function stripScoreTable(text: string): string {
   cleaned = cleaned.replace(/🎯\s*\*?\*?TOTAL:\s*\d+\/100\*?\*?\s*/gi, "");
   // Remove verdict lines like [90-100]: 🔥 ...
   cleaned = cleaned.replace(/\[(?:\d+-\d+|<\d+)\]:\s*[^\n]+\n?/g, "");
-  // Remove FLIP THE QUESTION - RESULT header (we render our own)
-  cleaned = cleaned.replace(/━+\n?📊\s*\*?\*?FLIP THE QUESTION - RESULT\*?\*?\n?━+\n?/gi, "");
+  // Remove FLIP THE QUESTION — RESULT header (we render our own)
+  cleaned = cleaned.replace(/━+\n?📊\s*\*?\*?FLIP THE QUESTION — RESULT\*?\*?\n?━+\n?/gi, "");
   return cleaned.trim();
 }
 
@@ -172,7 +173,7 @@ function ScoreCard({
   color,
   glow,
 }: {
-  icon: string;
+  icon: AppIconName;
   label: string;
   score: number;
   maxScore: number;
@@ -194,22 +195,9 @@ function ScoreCard({
         overflow: "hidden",
       }}
     >
-      {/* Glow */}
-      <div
-        style={{
-          position: "absolute",
-          top: -20,
-          right: -20,
-          width: 80,
-          height: 80,
-          borderRadius: "50%",
-          background: `radial-gradient(circle, ${glow}, transparent 70%)`,
-          pointerEvents: "none",
-        }}
-      />
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <span style={{ fontSize: "13px", color: C.textMid, fontWeight: 600 }}>
-          {icon} {label}
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 7 }}><AppIcon name={icon} size={15} color={color} /> {label}</span>
         </span>
         <span style={{ fontSize: "18px", fontWeight: 800, color }}>
           {score}/{maxScore}
@@ -220,7 +208,7 @@ function ScoreCard({
         style={{
           height: "6px",
           borderRadius: "3px",
-          background: "rgba(255,255,255,0.06)",
+          background: "var(--bg-elevated)",
           overflow: "hidden",
         }}
       >
@@ -230,7 +218,6 @@ function ScoreCard({
             width: `${pct}%`,
             borderRadius: "3px",
             background: `linear-gradient(90deg, ${color}, ${color}cc)`,
-            boxShadow: `0 0 10px ${glow}`,
             transition: "width 0.8s cubic-bezier(0.34, 1.56, 0.64, 1)",
           }}
         />
@@ -275,7 +262,7 @@ function FlipMarkdown({ children }: { children: string }) {
             return (
               <code
                 style={{
-                  background: "rgba(8,189,128,0.12)",
+                  background: "rgba(139,92,246,0.12)",
                   color: "#c4b5fd",
                   padding: "2px 7px",
                   borderRadius: "5px",
@@ -525,10 +512,10 @@ export default function FlipTheQuestionPage() {
 
   // Verdict text
   const getVerdict = (score: number) => {
-    if (score >= 90) return { text: "Board exam ready. Examiner would give full marks.", emoji: "🔥", color: C.green };
-    if (score >= 75) return { text: "Strong attempt. Minor fixes needed.", emoji: "👍", color: C.blue };
-    if (score >= 50) return { text: "Core logic works but structure needs improvement.", emoji: "😬", color: C.yellow };
-    return { text: "Study the reference solution and retry.", emoji: "📚", color: C.red };
+    if (score >= 90) return { text: "Board exam ready. Examiner would give full marks.", icon: "trophy" as AppIconName, color: C.green };
+    if (score >= 75) return { text: "Strong attempt. Minor fixes needed.", icon: "award" as AppIconName, color: C.blue };
+    if (score >= 50) return { text: "Core logic works but structure needs improvement.", icon: "alert" as AppIconName, color: C.yellow };
+    return { text: "Study the reference solution and retry.", icon: "book" as AppIconName, color: C.red };
   };
 
   return (
@@ -550,12 +537,12 @@ export default function FlipTheQuestionPage() {
               style={{
                 fontSize: "26px",
                 fontWeight: 800,
-                color: "var(--text-primary)",
+                color: C.text,
                 margin: 0,
                 letterSpacing: "-0.5px",
               }}
             >
-              🔁 Flip the Question
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 9 }}><AppIcon name="refresh" size={24} color={C.accent} /> Flip the Question</span>
             </h1>
             <p style={{ color: C.textDim, margin: "4px 0 0", fontSize: "13px" }}>
               Reverse-engineer Java programs from output snippets
@@ -563,8 +550,8 @@ export default function FlipTheQuestionPage() {
           </div>
           <div style={{ display: "flex", gap: "12px" }}>
             {[
-              { val: streak, icon: "🔥", label: "Streak", color: C.accent },
-              { val: bestStreak, icon: "⭐", label: "Best", color: C.yellow },
+              { val: streak, icon: "zap" as AppIconName, label: "Streak", color: C.accent },
+              { val: bestStreak, icon: "star" as AppIconName, label: "Best", color: C.yellow },
             ].map((s) => (
               <div
                 key={s.label}
@@ -578,7 +565,7 @@ export default function FlipTheQuestionPage() {
                 }}
               >
                 <div style={{ fontSize: "22px", fontWeight: 800, color: s.color }}>
-                  {s.icon} {s.val}
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><AppIcon name={s.icon} size={18} /> {s.val}</span>
                 </div>
                 <div
                   style={{
@@ -610,20 +597,7 @@ export default function FlipTheQuestionPage() {
               overflow: "hidden",
             }}
           >
-            <div
-              style={{
-                position: "absolute",
-                top: -100,
-                left: "50%",
-                transform: "translateX(-50%)",
-                width: 400,
-                height: 400,
-                borderRadius: "50%",
-                background: `radial-gradient(circle, ${C.accentGlow}, transparent 70%)`,
-                pointerEvents: "none",
-              }}
-            />
-            <div style={{ fontSize: "64px", marginBottom: "16px", position: "relative" }}>🧩</div>
+            <div style={{ width: 64, height: 64, margin: "0 auto 18px", borderRadius: 16, display: "grid", placeItems: "center", position: "relative", color: C.accent, background: C.accentGlow, border: `1px solid ${C.cardBorder}` }}><AppIcon name="code" size={30} /></div>
             <h2 style={{ fontSize: "24px", fontWeight: 700, marginBottom: "12px", position: "relative" }}>
               Ready to Flip?
             </h2>
@@ -637,9 +611,9 @@ export default function FlipTheQuestionPage() {
                 position: "relative",
               }}
             >
-              We show you the <strong style={{ color: "#c4b5fd" }}>output</strong> of a Java program.
+              We show you the <strong style={{ color: C.text }}>output</strong> of a Java program.
               Your job? Write the complete class that produces it. AI evaluates your code on{" "}
-              <strong style={{ color: "#c4b5fd" }}>5 axes</strong> - output match, class structure,
+              <strong style={{ color: C.text }}>5 axes</strong> — output match, class structure,
               logic, code quality, and creativity.
             </p>
 
@@ -685,21 +659,21 @@ export default function FlipTheQuestionPage() {
               onClick={handleNewChallenge}
               disabled={generateMutation.isPending}
               style={{
-                background: `linear-gradient(135deg, ${C.accent}, ${C.pink})`,
-                color: "#fff",
-                border: "none",
-                borderRadius: "14px",
+                background: C.accentGlow,
+                color: C.accent,
+                border: `1px solid ${C.accent}`,
+                borderRadius: "10px",
                 padding: "16px 52px",
                 fontSize: "17px",
                 fontWeight: 700,
                 cursor: "pointer",
-                boxShadow: `0 0 40px ${C.accentGlow}`,
+                boxShadow: "none",
                 transition: "transform 0.2s, box-shadow 0.2s",
                 opacity: generateMutation.isPending ? 0.7 : 1,
                 position: "relative",
               }}
             >
-              {generateMutation.isPending ? "⏳ Generating..." : "⚡ Start Challenge"}
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}><AppIcon name={generateMutation.isPending ? "hourglass" : "zap"} size={17} /> {generateMutation.isPending ? "Generating..." : "Start challenge"}</span>
             </button>
           </div>
         )}
@@ -736,7 +710,7 @@ export default function FlipTheQuestionPage() {
                   borderBottom: `1px solid ${C.cardBorder}`,
                 }}
               >
-                <span style={{ fontSize: "18px" }}>📋</span>
+                <AppIcon name="file-check" size={18} color={C.accent} />
                 <span style={{ fontSize: "14px", fontWeight: 700, color: C.accent }}>
                   CHALLENGE
                 </span>
@@ -751,7 +725,7 @@ export default function FlipTheQuestionPage() {
                       animation: "flip-spin 1.5s linear infinite",
                     }}
                   >
-                    ⚙️
+                    <AppIcon name="settings" size={42} color={C.accent} />
                   </div>
                   <p style={{ color: C.textDim, fontSize: "14px" }}>
                     Crafting your challenge...
@@ -797,7 +771,7 @@ export default function FlipTheQuestionPage() {
                       transition: "all 0.2s",
                     }}
                   >
-                    💡 Hint {hintsUsed}/3 {hintsUsed < 3 ? "(-5 pts)" : ""}
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: 7 }}><AppIcon name="lightbulb" size={15} /> Hint {hintsUsed}/3 {hintsUsed < 3 ? "(-5 pts)" : ""}</span>
                   </button>
                   <button
                     onClick={handleGiveUp}
@@ -814,7 +788,7 @@ export default function FlipTheQuestionPage() {
                       transition: "all 0.2s",
                     }}
                   >
-                    🏳️ Give Up
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: 7 }}><AppIcon name="flag" size={15} /> Give up</span>
                   </button>
                 </div>
               )}
@@ -843,7 +817,7 @@ export default function FlipTheQuestionPage() {
                 }}
               >
                 <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                  <span style={{ fontSize: "18px" }}>✏️</span>
+                  <AppIcon name="pen" size={18} color={C.green} />
                   <span style={{ fontSize: "14px", fontWeight: 700, color: C.green }}>
                     YOUR SOLUTION
                   </span>
@@ -872,21 +846,21 @@ export default function FlipTheQuestionPage() {
                 disabled={evaluateMutation.isPending || !code.trim()}
                 style={{
                   marginTop: "16px",
-                  background: `linear-gradient(135deg, ${C.green}, #059669)`,
-                  color: "#fff",
-                  border: "none",
-                  borderRadius: "12px",
+                  background: C.greenGlow,
+                  color: C.green,
+                  border: `1px solid rgba(16,185,129,.35)`,
+                  borderRadius: "10px",
                   padding: "14px 32px",
                   fontSize: "15px",
                   fontWeight: 700,
                   cursor: "pointer",
-                  boxShadow: `0 0 25px ${C.greenGlow}`,
+                  boxShadow: "none",
                   width: "100%",
                   transition: "all 0.2s",
                   opacity: evaluateMutation.isPending ? 0.7 : 1,
                 }}
               >
-                {evaluateMutation.isPending ? "⏳ Evaluating..." : "🚀 Submit Solution"}
+                <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8 }}><AppIcon name={evaluateMutation.isPending ? "hourglass" : "arrow-right"} size={16} /> {evaluateMutation.isPending ? "Evaluating..." : "Submit solution"}</span>
               </button>
             </div>
           </div>
@@ -907,27 +881,13 @@ export default function FlipTheQuestionPage() {
           >
             <div
               style={{
-                position: "absolute",
-                top: "50%",
-                left: "50%",
-                transform: "translate(-50%, -50%)",
-                width: 300,
-                height: 300,
-                borderRadius: "50%",
-                background: `radial-gradient(circle, ${C.accentGlow}, transparent 70%)`,
-                animation: "flip-pulse 2s ease-in-out infinite",
-                pointerEvents: "none",
-              }}
-            />
-            <div
-              style={{
                 fontSize: "64px",
                 marginBottom: "16px",
                 animation: "flip-pulse 1.5s ease-in-out infinite",
                 position: "relative",
               }}
             >
-              🧠
+              <AppIcon name="brain" size={52} color={C.accent} />
             </div>
             <h2 style={{ fontSize: "22px", fontWeight: 700, marginBottom: "8px", position: "relative" }}>
               AI is evaluating your code...
@@ -954,26 +914,16 @@ export default function FlipTheQuestionPage() {
                   overflow: "hidden",
                 }}
               >
-                {/* Background glow */}
-                <div
-                  style={{
-                    position: "absolute",
-                    top: -60,
-                    left: "50%",
-                    transform: "translateX(-50%)",
-                    width: 400,
-                    height: 200,
-                    borderRadius: "50%",
-                    background: `radial-gradient(circle, ${lastPassed ? C.greenGlow : C.redGlow}, transparent 70%)`,
-                    pointerEvents: "none",
-                  }}
-                />
 
                 <div
                   style={{
                     fontSize: "60px",
                     fontWeight: 900,
-                    color: lastPassed ? C.green : C.red,
+                    background: lastPassed
+                      ? `linear-gradient(135deg, ${C.green}, #34d399)`
+                      : `linear-gradient(135deg, ${C.red}, #f87171)`,
+                    WebkitBackgroundClip: "text",
+                    WebkitTextFillColor: "transparent",
                     position: "relative",
                     lineHeight: 1,
                   }}
@@ -989,7 +939,7 @@ export default function FlipTheQuestionPage() {
                     position: "relative",
                   }}
                 >
-                  {getVerdict(lastScore).emoji} {getVerdict(lastScore).text}
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: 7 }}><AppIcon name={getVerdict(lastScore).icon} size={16} /> {getVerdict(lastScore).text}</span>
                 </div>
               </div>
             )}
@@ -1005,12 +955,12 @@ export default function FlipTheQuestionPage() {
                   textAlign: "center",
                 }}
               >
-                <div style={{ fontSize: "48px", marginBottom: "12px" }}>📖</div>
+                <div style={{ width: 52, height: 52, borderRadius: 14, margin: "0 auto 14px", display: "grid", placeItems: "center", color: C.accent, background: C.accentGlow, border: `1px solid ${C.cardBorder}` }}><AppIcon name="book" size={25} /></div>
                 <h2 style={{ fontSize: "20px", fontWeight: 700, marginBottom: "6px" }}>
                   Solution Revealed
                 </h2>
                 <p style={{ color: C.textDim, fontSize: "14px" }}>
-                  No shame - study this carefully, then try again!
+                  No shame — study this carefully, then try again!
                 </p>
               </div>
             )}
@@ -1025,7 +975,7 @@ export default function FlipTheQuestionPage() {
                 }}
               >
                 <ScoreCard
-                  icon="✅"
+                  icon="check-circle"
                   label="Output Match"
                   score={parsedScores.output}
                   maxScore={parsedScores.outputMax}
@@ -1033,7 +983,7 @@ export default function FlipTheQuestionPage() {
                   glow={C.greenGlow}
                 />
                 <ScoreCard
-                  icon="🏗️"
+                  icon="layers"
                   label="Class Structure"
                   score={parsedScores.structure}
                   maxScore={parsedScores.structureMax}
@@ -1041,7 +991,7 @@ export default function FlipTheQuestionPage() {
                   glow={C.blueGlow}
                 />
                 <ScoreCard
-                  icon="⚙️"
+                  icon="settings"
                   label="Logic Correctness"
                   score={parsedScores.logic}
                   maxScore={parsedScores.logicMax}
@@ -1049,7 +999,7 @@ export default function FlipTheQuestionPage() {
                   glow={C.accentGlow}
                 />
                 <ScoreCard
-                  icon="📐"
+                  icon="calculator"
                   label="Board Quality"
                   score={parsedScores.quality}
                   maxScore={parsedScores.qualityMax}
@@ -1057,12 +1007,12 @@ export default function FlipTheQuestionPage() {
                   glow={C.yellowGlow}
                 />
                 <ScoreCard
-                  icon="⭐"
+                  icon="star"
                   label="Creativity"
                   score={parsedScores.bonus}
                   maxScore={parsedScores.bonusMax}
                   color={C.pink}
-                  glow="rgba(45,129,247,0.14)"
+                  glow="rgba(236,72,153,0.2)"
                 />
                 {parsedScores.hintPenalty > 0 && (
                   <div
@@ -1077,7 +1027,7 @@ export default function FlipTheQuestionPage() {
                     }}
                   >
                     <span style={{ fontSize: "13px", color: C.textMid, fontWeight: 600 }}>
-                      📉 Hint Penalty
+                      <span style={{ display: "inline-flex", alignItems: "center", gap: 7 }}><AppIcon name="trending-down" size={15} /> Hint penalty</span>
                     </span>
                     <span style={{ fontSize: "18px", fontWeight: 800, color: C.red }}>
                       -{parsedScores.hintPenalty}
@@ -1105,19 +1055,19 @@ export default function FlipTheQuestionPage() {
                 onClick={handleNewChallenge}
                 disabled={generateMutation.isPending}
                 style={{
-                  background: `linear-gradient(135deg, ${C.accent}, ${C.pink})`,
-                  color: "#fff",
-                  border: "none",
-                  borderRadius: "14px",
+                  background: C.accentGlow,
+                  color: C.accent,
+                  border: `1px solid ${C.accent}`,
+                  borderRadius: "10px",
                   padding: "14px 44px",
                   fontSize: "16px",
                   fontWeight: 700,
                   cursor: "pointer",
-                  boxShadow: `0 0 30px ${C.accentGlow}`,
+                  boxShadow: "none",
                   transition: "all 0.2s",
                 }}
               >
-                🔁 New Challenge
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}><AppIcon name="refresh" size={16} /> New challenge</span>
               </button>
             </div>
           </div>

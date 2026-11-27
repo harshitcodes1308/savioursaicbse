@@ -34,10 +34,9 @@ Feature visibility is controlled in `src/lib/featureFlags.ts`. The lists below d
 | Monthly Mission | Free and Pro | A month-by-month CBSE preparation roadmap with weekly tasks. Completion is saved locally in the browser. |
 | Study Flow | Free and Pro | A chapter journey with Watch, Revise, and Practice steps. Watch uses YouTube search, revision presents concepts, and practice checks answers. |
 | Subjects | Free and Pro | Browse CBSE subjects and their chapter structure. |
-| Live Webinar | Free and Pro | Session details and booking for free live classes. |
 | Profile and Activity | Free and Pro | Manage profile details and review study activity. |
 | Competency Test | Free and Pro | Timed, PYQ-based question practice with accuracy, timing, and chapter-level analysis. |
-| Customise Test | Pro/Bundle | Builds tailored MCQ tests for chosen chapters. |
+| Customise Test | Pro/Bundle | Builds timed MCQ tests from the Competency Test question banks for the chosen chapters. No AI call. |
 | Focus Mode | Free and Pro | Pomodoro and deep-focus sessions with logging and recent-session history. |
 | Numerical Mastery | Free and Pro | Science numerical practice organised by chapter and topic, with formulas and worked examples. |
 | ChronoScroll | Pro/Bundle | Interactive History timeline and quick-recall learning cards. |
@@ -182,5 +181,6 @@ npx tsc --noEmit # Type-check the application
 
 ## Database and deployment
 
-- `npm run build` runs `prisma generate && prisma db push --accept-data-loss && next build`, so every deploy syncs the schema to the database in `DATABASE_URL`.
+- `npm run build` runs `prisma generate && prisma db push --accept-data-loss && tsx prisma/seed.ts && next build`, so every deploy syncs the schema and adds any missing CBSE subjects and chapters (from `src/data/cbse-syllabus.ts`) to the database in `DATABASE_URL`. The seed only adds what is missing, so it is safe on every deploy.
+- To seed a local database by hand: `npx tsx --env-file=.env prisma/seed.ts`.
 - Use the Neon preview branch for Vercel Preview deployments and the main branch for Production.

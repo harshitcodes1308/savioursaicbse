@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { trpc } from '@/lib/trpc/client';
 import { typography } from '@/lib/typography';
 import { useResponsive } from '@/hooks/useResponsive';
+import { AppIcon } from '@/components/ui/AppIcon';
 
 export default function ProfilePage() {
     const { isMobile } = useResponsive();
@@ -32,7 +33,7 @@ export default function ProfilePage() {
     if (isLoading) {
         return (
             <div style={{ padding: '32px', textAlign: 'center' }}>
-                <div style={{ ...typography.text, fontSize: '16px', color: 'var(--text-muted)' }}>
+                <div style={{ ...typography.text, fontSize: '16px', color: 'var(--text-secondary)' }}>
                     Loading profile...
                 </div>
             </div>
@@ -48,7 +49,7 @@ export default function ProfilePage() {
                 <h1 style={{ ...typography.display, fontSize: '32px', marginBottom: '8px' }}>
                     My Profile
                 </h1>
-                <p style={{ ...typography.text, fontSize: '16px', color: 'var(--text-muted)' }}>
+                <p style={{ ...typography.text, fontSize: '16px', color: 'var(--text-secondary)' }}>
                     Manage your account and track your progress
                 </p>
             </div>
@@ -89,7 +90,7 @@ export default function ProfilePage() {
                                         padding: '12px',
                                         marginBottom: '12px',
                                         backgroundColor: 'var(--bg-surface)',
-                                        border: '1px solid var(--border)',
+                                        border: '1px solid #374151',
                                         borderRadius: '8px',
                                         color: 'var(--text-primary)',
                                         fontSize: '16px',
@@ -105,7 +106,7 @@ export default function ProfilePage() {
                                         width: '100%',
                                         padding: '12px',
                                         backgroundColor: 'var(--bg-surface)',
-                                        border: '1px solid var(--border)',
+                                        border: '1px solid #374151',
                                         borderRadius: '8px',
                                         color: 'var(--text-primary)',
                                         fontSize: '16px',
@@ -119,7 +120,7 @@ export default function ProfilePage() {
                                             ...typography.text,
                                             padding: '8px 16px',
                                             backgroundColor: '#10B981',
-                                            color: 'var(--text-primary)',
+                                            color: '#FFF',
                                             border: 'none',
                                             borderRadius: '6px',
                                             cursor: 'pointer',
@@ -144,7 +145,7 @@ export default function ProfilePage() {
                                 <h2 style={{ ...typography.display, fontSize: '24px', marginBottom: '4px' }}>
                                     {user?.name || 'Student'}
                                 </h2>
-                                <p style={{ ...typography.text, fontSize: '14px', color: 'var(--text-muted)', marginBottom: '16px' }}>
+                                <p style={{ ...typography.text, fontSize: '14px', color: 'var(--text-secondary)', marginBottom: '16px' }}>
                                     {user?.email || 'No email'}
                                 </p>
                                 <button
@@ -153,7 +154,7 @@ export default function ProfilePage() {
                                         setEmail(user?.email || '');
                                         setIsEditing(true);
                                     }}
-                                    className="btn-primary"
+                                    className="btn-gold"
                                     style={{
                                         ...typography.text,
                                         padding: '8px 16px',
@@ -176,61 +177,61 @@ export default function ProfilePage() {
                     </h3>
                     <div style={{ display: 'grid', gridTemplateColumns: isMobile ? 'repeat(2, 1fr)' : 'repeat(auto-fit, minmax(250px, 1fr))', gap: '16px', marginBottom: '32px' }}>
                         <div className="dashboard-card" style={{ padding: '24px' }}>
-                            <div style={{ fontSize: '32px', marginBottom: '8px' }}>📝</div>
+                            <AppIcon name="file-check" size={26} color="var(--accent-gold)" style={{ marginBottom: 8 }} />
                             <div style={{ ...typography.display, fontSize: '32px', marginBottom: '4px' }}>
                                 {stats.totalTests}
                             </div>
-                            <div style={{ ...typography.text, fontSize: '14px', color: 'var(--text-muted)' }}>
+                            <div style={{ ...typography.text, fontSize: '14px', color: 'var(--text-secondary)' }}>
                                 Tests Completed
                             </div>
                         </div>
 
                         <div className="dashboard-card" style={{ padding: '24px' }}>
-                            <div style={{ fontSize: '32px', marginBottom: '8px' }}>📊</div>
+                            <AppIcon name="chart" size={26} color="#10B981" style={{ marginBottom: 8 }} />
                             <div style={{ ...typography.display, fontSize: '32px', marginBottom: '4px', color: '#10B981' }}>
                                 {stats.avgAccuracy}%
                             </div>
-                            <div style={{ ...typography.text, fontSize: '14px', color: 'var(--text-muted)' }}>
+                            <div style={{ ...typography.text, fontSize: '14px', color: 'var(--text-secondary)' }}>
                                 Average Accuracy
                             </div>
                         </div>
 
                         <div className="dashboard-card" style={{ padding: '24px' }}>
-                            <div style={{ fontSize: '32px', marginBottom: '8px' }}>📚</div>
-                            <div style={{ ...typography.display, fontSize: '32px', marginBottom: '4px', color: 'var(--brand-green)' }}>
+                            <AppIcon name="book" size={26} color="var(--accent-gold)" style={{ marginBottom: 8 }} />
+                            <div style={{ ...typography.display, fontSize: '32px', marginBottom: '4px', color: '#2D81F7' }}>
                                 {stats.subjectsStudied.length}
                             </div>
-                            <div style={{ ...typography.text, fontSize: '14px', color: 'var(--text-muted)' }}>
+                            <div style={{ ...typography.text, fontSize: '14px', color: 'var(--text-secondary)' }}>
                                 Subjects Studied
                             </div>
                         </div>
 
                         <div className="dashboard-card" style={{ padding: '24px' }}>
-                            <div style={{ fontSize: '32px', marginBottom: '8px' }}>⏱</div>
+                            <AppIcon name="timer" size={26} color="#F59E0B" style={{ marginBottom: 8 }} />
                             <div style={{ ...typography.display, fontSize: '32px', marginBottom: '4px', color: '#F59E0B' }}>
                                 {stats.totalStudyTime}
                             </div>
-                            <div style={{ ...typography.text, fontSize: '14px', color: 'var(--text-muted)' }}>
+                            <div style={{ ...typography.text, fontSize: '14px', color: 'var(--text-secondary)' }}>
                                 Minutes Studied
                             </div>
                         </div>
 
                         <div className="dashboard-card" style={{ padding: '24px' }}>
-                            <div style={{ fontSize: '32px', marginBottom: '8px' }}>📖</div>
+                            <AppIcon name="notebook" size={26} color="var(--text-secondary)" style={{ marginBottom: 8 }} />
                             <div style={{ ...typography.display, fontSize: '32px', marginBottom: '4px' }}>
                                 {stats.notesCount}
                             </div>
-                            <div style={{ ...typography.text, fontSize: '14px', color: 'var(--text-muted)' }}>
+                            <div style={{ ...typography.text, fontSize: '14px', color: 'var(--text-secondary)' }}>
                                 Notes Created
                             </div>
                         </div>
 
                         <div className="dashboard-card" style={{ padding: '24px' }}>
-                            <div style={{ fontSize: '32px', marginBottom: '8px' }}>🤖</div>
+                            <AppIcon name="brain" size={26} color="var(--text-secondary)" style={{ marginBottom: 8 }} />
                             <div style={{ ...typography.display, fontSize: '32px', marginBottom: '4px' }}>
                                 {stats.aiUsage}
                             </div>
-                            <div style={{ ...typography.text, fontSize: '14px', color: 'var(--text-muted)' }}>
+                            <div style={{ ...typography.text, fontSize: '14px', color: 'var(--text-secondary)' }}>
                                 AI Interactions
                             </div>
                         </div>
@@ -260,7 +261,7 @@ export default function ProfilePage() {
                                                 <div style={{ ...typography.text, fontSize: '16px', fontWeight: 600, marginBottom: '4px' }}>
                                                     {test.subject}
                                                 </div>
-                                                <div style={{ ...typography.text, fontSize: '14px', color: 'var(--text-muted)' }}>
+                                                <div style={{ ...typography.text, fontSize: '14px', color: 'var(--text-secondary)' }}>
                                                     {new Date(test.date).toLocaleDateString()}
                                                 </div>
                                             </div>
@@ -268,7 +269,7 @@ export default function ProfilePage() {
                                                 <div style={{ ...typography.text, fontSize: '18px', fontWeight: 600, color: '#10B981' }}>
                                                     {test.score}/{test.total}
                                                 </div>
-                                                <div style={{ ...typography.text, fontSize: '14px', color: 'var(--text-muted)' }}>
+                                                <div style={{ ...typography.text, fontSize: '14px', color: 'var(--text-secondary)' }}>
                                                     {test.accuracy.toFixed(1)}%
                                                 </div>
                                             </div>
@@ -282,17 +283,17 @@ export default function ProfilePage() {
             ) : (
                 /* Empty State */
                 <div className="dashboard-card" style={{ padding: '64px', textAlign: 'center' }}>
-                    <div style={{ fontSize: '64px', marginBottom: '16px' }}>🎓</div>
+                    <div style={{ width: 64, height: 64, borderRadius: 16, margin: '0 auto 18px', display: 'grid', placeItems: 'center', background: 'var(--accent-gold-glow)', border: '1px solid var(--accent-gold-border)', color: 'var(--accent-gold)' }}><AppIcon name="graduation" size={31} /></div>
                     <h3 style={{ ...typography.display, fontSize: '24px', marginBottom: '12px' }}>
                         Start Your Learning Journey
                     </h3>
-                    <p style={{ ...typography.text, fontSize: '16px', color: 'var(--text-muted)', marginBottom: '24px', maxWidth: '500px', margin: '0 auto 24px' }}>
+                    <p style={{ ...typography.text, fontSize: '16px', color: 'var(--text-secondary)', marginBottom: '24px', maxWidth: '500px', margin: '0 auto 24px' }}>
                         You haven't taken any tests yet. Your progress stats will appear here as you study and take tests.
                     </p>
                     <div style={{ display: 'flex', gap: '12px', justifyContent: 'center' }}>
                         <a
                             href="/dashboard/tests"
-                            className="btn-primary"
+                            className="btn-gold"
                             style={{
                                 ...typography.text,
                                 padding: '12px 24px',

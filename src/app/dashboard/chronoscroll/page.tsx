@@ -34,9 +34,8 @@ export default function ChronoScrollPage() {
         let closestIdx = 0;
         let minDiff = Infinity;
 
-        for (let idx = 0; idx < CHRONO_DATA.length; idx++) {
-            const el = itemRefs.current[idx];
-            if (!el) continue;
+        itemRefs.current.forEach((el, idx) => {
+            if (!el) return;
             const elCenter = isMobile
                 ? el.offsetLeft + el.clientWidth / 2
                 : el.offsetTop + el.clientHeight / 2;
@@ -46,7 +45,7 @@ export default function ChronoScrollPage() {
                 minDiff = diff;
                 closestIdx = idx;
             }
-        }
+        });
 
         if (closestIdx !== activeIndex) {
             setActiveIndex(closestIdx);
@@ -204,7 +203,6 @@ export default function ChronoScrollPage() {
                     onScroll={handleScroll}
                     className="chrono-slider"
                     style={{
-                        position: "relative",
                         width: isMobile ? "100%" : "28%",
                         height: isMobile ? "110px" : "100%",
                         borderRight: isMobile ? "none" : "1px solid var(--bg-border)",
@@ -214,17 +212,10 @@ export default function ChronoScrollPage() {
                         display: "flex",
                         flexDirection: isMobile ? "row" : "column",
                         alignItems: "center",
-                        padding: "0",
+                        padding: isMobile ? "0 50vw" : "40vh 0",
                         background: "var(--bg-surface)",
                     }}
                 >
-                    {/* Top/Left Spacer */}
-                    {isMobile ? (
-                        <div style={{ width: "50vw", flexShrink: 0 }} />
-                    ) : (
-                        <div style={{ height: "50vh", flexShrink: 0 }} />
-                    )}
-
                     {CHRONO_DATA.map((item, index) => {
                         const isActive = index === activeIndex;
                         const dist = Math.abs(index - activeIndex);
@@ -251,7 +242,7 @@ export default function ChronoScrollPage() {
                                     <div style={{
                                         width: 6, height: 6, borderRadius: "50%",
                                         background: isActive ? "var(--accent-gold)" : "var(--text-muted)",
-                                        boxShadow: isActive ? "0 0 8px var(--accent-gold)" : "none",
+                                        boxShadow: "none",
                                         transition: "all 0.4s ease",
                                         flexShrink: 0,
                                     }} />
@@ -277,13 +268,6 @@ export default function ChronoScrollPage() {
                             </div>
                         );
                     })}
-
-                    {/* Bottom/Right Spacer */}
-                    {isMobile ? (
-                        <div style={{ width: "50vw", flexShrink: 0 }} />
-                    ) : (
-                        <div style={{ height: "50vh", flexShrink: 0 }} />
-                    )}
                 </div>
 
                 {/* Content */}
@@ -327,7 +311,7 @@ export default function ChronoScrollPage() {
                             {activeData.year}
                         </div>
 
-                        {/* Event content - blurs when recall is active */}
+                        {/* Event content — blurs when recall is active */}
                         <div style={{
                             position: "relative",
                             zIndex: 10,
@@ -437,7 +421,7 @@ export default function ChronoScrollPage() {
                         }}>
                             {!showRecall ? (
                                 <button
-                                    className="btn-primary"
+                                    className="btn-gold"
                                     onClick={() => setShowRecall(true)}
                                     style={{
                                         padding: "12px 22px",

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import DashboardSidebar from '@/components/layout/dashboard-sidebar';
 import type { CSSProperties, ReactNode } from 'react';
 import { useTheme } from '@/components/providers/theme-provider';
@@ -28,8 +28,8 @@ const dashboardThemeVars = {
     '--status-blue': '#2D81F7',
     '--status-orange': '#F59E0B',
     '--shadow-card': '0 1px 2px rgba(31, 42, 51, 0.05)',
-    '--shadow-card-hover': '0 8px 24px rgba(45, 129, 247, 0.10)',
-    '--shadow-gold': '0 8px 18px rgba(45, 129, 247, 0.16)',
+    '--shadow-card-hover': '0 6px 18px rgba(31, 42, 51, 0.08)',
+    '--shadow-gold': '0 4px 12px rgba(31, 42, 51, 0.10)',
 } as CSSProperties & Record<`--${string}`, string>;
 
 const dashboardDarkThemeVars = {
@@ -48,15 +48,15 @@ const dashboardDarkThemeVars = {
     '--text-dark-alt': '#FFFFFF',
     '--accent-gold': '#2D81F7',
     '--accent-gold-dim': '#1F6FE5',
-    '--accent-gold-glow': 'rgba(45, 129, 247, 0.15)',
+    '--accent-gold-glow': 'rgba(45, 129, 247, 0.12)',
     '--accent-gold-border': 'rgba(45, 129, 247, 0.38)',
     '--status-green': '#08BD80',
     '--status-red': '#EF4444',
     '--status-blue': '#2D81F7',
     '--status-orange': '#F59E0B',
     '--shadow-card': '0 4px 20px rgba(0, 0, 0, 0.35)',
-    '--shadow-card-hover': '0 8px 30px rgba(45, 129, 247, 0.15)',
-    '--shadow-gold': '0 8px 18px rgba(45, 129, 247, 0.20)',
+    '--shadow-card-hover': '0 6px 18px rgba(0, 0, 0, 0.35)',
+    '--shadow-gold': '0 4px 12px rgba(0, 0, 0, 0.35)',
 } as CSSProperties & Record<`--${string}`, string>;
 
 export function ThemedDashboardContent({
@@ -73,7 +73,6 @@ export function ThemedDashboardContent({
     planType?: string;
 }) {
     const [isMobile, setIsMobile] = useState(false);
-    const videoRef = useRef<HTMLVideoElement>(null);
     const { theme } = useTheme();
 
     useEffect(() => {
@@ -81,13 +80,6 @@ export function ThemedDashboardContent({
         check();
         window.addEventListener('resize', check);
         return () => window.removeEventListener('resize', check);
-    }, []);
-
-    useEffect(() => {
-        if (videoRef.current) {
-            videoRef.current.playbackRate = 0.75;
-            videoRef.current.play().catch(() => {});
-        }
     }, []);
 
     const currentThemeVars = theme === 'dark' ? dashboardDarkThemeVars : dashboardThemeVars;
