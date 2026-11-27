@@ -124,13 +124,13 @@ interface Tool {
 }
 
 const TOOLS: Tool[] = [
-  { glyph: "◆", tier: "CORE", name: "AI Doubt Solver", meta: "24/7", desc: "Ask any CBSE question, get a clear, NCERT-accurate answer. Image and PDF support for problems you can't type out.", tags: ["AI", "Image", "PDF"], href: "/dashboard/ai-assistant", wide: true },
+  { glyph: "◆", tier: "CORE", name: "Sidekick E-books", meta: "10 books", desc: "Exam-focused CBSE companions for every subject, read right inside the platform. Preview any book free.", tags: ["Ebooks", "Revision"], href: "/dashboard/ebooks", wide: true },
   { glyph: "◎", tier: "FREE", name: "Smart Planner", meta: "Daily", desc: "Maps your remaining syllabus against your exam date and builds a real daily schedule, not just a list.", tags: ["Planning"], href: "/dashboard/planner" },
   { glyph: "◉", tier: "FREE", name: "Focus Mode", meta: "Pomodoro", desc: "A distraction-free environment with a session tracker, so you see how long you actually studied.", tags: ["Focus"], href: "/dashboard/focus" },
   { glyph: "▣", tier: "FREE", name: "Competency Test", meta: "PYQ-based", desc: "Timed competency-based tests built from previous year questions that simulate real board exam pressure.", tags: ["PYQ", "Timed"], href: "/dashboard/precision-practice", wide: true },
   { glyph: "∑", tier: "FREE", name: "Numerical Mastery", meta: "Step-by-step", desc: "Science numericals with formulas and worked solutions, chapter by chapter.", tags: ["Science"], href: "/dashboard/numerical-mastery" },
   { glyph: "◷", tier: "PAID", name: "ChronoScroll", meta: "Rapid", desc: "A revision card stack for History: concepts, key dates and events, in order.", tags: ["History"], href: "/dashboard/chronoscroll" },
-  { glyph: "⟲", tier: "PAID", name: "Flip the Question", meta: "Reverse", desc: "Give it an answer. It reverse-engineers the question, so you learn how examiners think.", tags: ["Reverse"], href: "/dashboard/flip-the-question" },
+  { glyph: "⚔", tier: "PAID", name: "Date Battle Arena", meta: "Timed", desc: "A fast history-date game with streaks, so key dates actually stick.", tags: ["History", "Game"], href: "/dashboard/date-battle" },
   { glyph: "◫", tier: "PAID", name: "Customise Test", meta: "Any chapter", desc: "Build a test from specific chapters. Drill exactly where you're weak.", tags: ["Custom"], href: "/dashboard/tests" },
   { glyph: "◍", tier: "FREE", name: "Monthly Mission", meta: "12 months", desc: "Structured study broken into monthly goals, with syllabus coverage you can track.", tags: ["Roadmap"], href: "/dashboard", wide: true },
 ];
@@ -201,7 +201,7 @@ function TryIt() {
           <div className="sv-try-price">₹0 forever</div>
           <ul className="sv-list">
             <li>Smart Planner, Monthly Mission and Focus Mode</li>
-            <li>Competency practice and Numerical Mastery</li>
+            <li>Free previews of every Sidekick e-book</li>
             <li>No card or payment required</li>
           </ul>
           <Link href="/signup" className="sv-btn sv-btn-primary sv-btn-block">Start Free →</Link>
@@ -243,7 +243,7 @@ function SubjectMarquee() {
 
 function Product() {
   const ref = useScrollReveal<HTMLElement>(".sv-reveal");
-  const nav = ["Dashboard", "AI Doubt Solver", "Smart Planner", "Competency Test", "Focus Mode"];
+  const nav = ["Dashboard", "Smart Planner", "Sidekick E-books", "Competency Test", "Focus Mode"];
   return (
     <section ref={ref} className="sv-section">
       <div className="sv-container">
@@ -287,7 +287,7 @@ function Product() {
               </div>
               <div className="sv-mock-stats">
                 {[
-                  ["◆", "AI Doubt Solver"],
+                  ["◆", "Sidekick E-books"],
                   ["◎", "Smart Planner"],
                   ["▣", "Competency Test"],
                 ].map(([g, k]) => (
@@ -312,9 +312,9 @@ interface Review { name: string; meta: string; body: string; tag: string; color:
 const REVIEWS: Review[] = [
   { name: "Aarav S.", meta: "Class X · 92%", body: "It helped me score 85 and above in every subject.", tag: "Allsubjects", color: "#2D81F7" },
   { name: "Diya M.", meta: "Class X · 88%", body: "I wasn't prepared and boards were coming. This AI made me productive and I didn't waste a single day.", tag: "SmartPlanner", color: "#08BD80" },
-  { name: "Kabir R.", meta: "Class X · 90%", body: "It gave me twisted questions which helped me tackle the same topics in a much harder way. That's what prepared me.", tag: "FliptheQuestion", color: "#F97316" },
+  { name: "Kabir R.", meta: "Class X · 90%", body: "Date Battle made History dates stick. I stopped mixing them up in tests.", tag: "DateBattle", color: "#F97316" },
   { name: "Ananya P.", meta: "Class X · 95%", body: "Helped me ace all my competency-based questions and MCQs. That section used to scare me.", tag: "CompetencyTest", color: "#0EA5E9" },
-  { name: "Vivaan T.", meta: "Class X · 87%", body: "They cleared all my doubts. Ask what didn't they help with instead.", tag: "AIDoubtSolver", color: "#2D81F7" },
+  { name: "Vivaan T.", meta: "Class X · 87%", body: "The Sidekick e-books were all I needed for last-week revision. Short, sharp and exam-focused.", tag: "SidekickEbooks", color: "#2D81F7" },
   { name: "Sara K.", meta: "Class X · 91%", body: "The best part is the affordable price with so many features. The only platform that thought about what students actually need.", tag: "Wholeplatform", color: "#8B5CF6" },
 ];
 
@@ -368,15 +368,15 @@ interface Plan { tag: string; price: string; period: string; features: string[];
 const PLANS: Plan[] = [
   {
     tag: "FREE", price: "₹0", period: "forever", cta: "Start Free →",
-    features: ["Dashboard", "Smart Planner", "Monthly Mission", "Video Lectures", "Study Flow", "Competency Practice", "Focus Mode", "Webinar"],
+    features: ["Dashboard", "Smart Planner", "Monthly Mission", "Study Flow", "Competency Practice", "Focus Mode", "Numerical Mastery", "Free e-book previews"],
   },
   {
-    tag: "YEARLY", price: "₹599", period: "per year", cta: "Get Yearly →", featured: true, badge: "BEST VALUE",
-    features: ["Everything in Free", "AI Doubt Solver", "Customise Test", "Flip the Question", "ChronoScroll", "Date Battle Arena", "Exam Strategy Builder", "Smart Notes", "Full access till boards"],
+    tag: "PRO", price: "₹99", period: "one-time", cta: "Get Pro →",
+    features: ["Everything in Free", "Customise Test", "ChronoScroll", "Date Battle Arena", "Access until boards end"],
   },
   {
-    tag: "MONTHLY", price: "₹199", period: "per month", cta: "Get Monthly →",
-    features: ["Everything in Free", "AI Doubt Solver", "Customise Test", "Flip the Question", "ChronoScroll", "Date Battle Arena", "Exam Strategy Builder", "Smart Notes"],
+    tag: "SIDEKICK BUNDLE", price: "₹299", period: "one-time", cta: "Get the Bundle →", featured: true, badge: "BEST VALUE",
+    features: ["All 10 Sidekick e-books", "Every upcoming Sidekick e-book", "Pro plan included", "All study tools and practice", "₹490 of e-books if bought separately"],
   },
 ];
 
@@ -405,7 +405,7 @@ function Plans() {
             </div>
           ))}
         </div>
-        <p className="sv-fineprint sv-reveal">Secure payment via Razorpay.</p>
+        <p className="sv-fineprint sv-reveal">Secure payment via Razorpay. One-time payment, no subscriptions.</p>
       </div>
     </section>
   );

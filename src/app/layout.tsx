@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     template: "%s | Saviours AI · CBSE",
     default: "Saviours AI — Your AI-powered academic OS for CBSE Class 10",
   },
-  description: "Saviours AI is the AI study platform for CBSE Class 10 board prep: AI doubt solver, smart planner, PYQ tests and more.",
+  description: "Saviours AI is the study platform for CBSE Class 10 board prep: smart planner, PYQ tests, Sidekick e-books and more.",
   keywords: ["saviours ai", "saviours ai cbse", "cbse class 10", "cbse board prep", "ai tool for cbse"],
   icons: { icon: "/brand/logo-mark.svg" },
 };

@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { createTRPCRouter, paidProcedure as protectedProcedure } from "@/server/trpc";
-import { openai } from "@/lib/ai";
+import { openai } from "@/lib/openai";
 import { checkAiRateLimit } from "@/lib/rate-limit";
 
 // =============================================

@@ -40,6 +40,12 @@ model User {
   subscriptionExpiry     DateTime?
   razorpaySubscriptionId String?             @unique
   onboardingComplete     Boolean             @default(false)
+  // Sidekick e-books: `ebooksUnlocked` = ₹299 bundle (all books incl. upcoming);
+  // `ebooksOwned` = individually bought ₹49 books.
+  ebooksUnlocked         Boolean             @default(false)
+  ebooksUnlockedAt       DateTime?
+  ebooksUnlockSource     String?
+  ebooksOwned            String[]            @default([])
   aiUsageLogs        AiUsageLog[]
   auditLogs          AuditLog[]
   dailyPlans         DailyPlan[]
@@ -692,8 +698,8 @@ enum Sprint15Status {
 
 enum PlanType {
   FREE
-  MONTHLY
-  YEARLY
+  PRO
+  BUNDLE
 }
 
 enum SubscriptionStatus {

@@ -304,7 +304,7 @@ export default function ProfilePage() {
                             Take Your First Test
                         </a>
                         <a
-                            href="/dashboard/ai-assistant"
+                            href="/dashboard/ebooks"
                             className="btn-ghost"
                             style={{
                                 ...typography.text,
@@ -314,7 +314,7 @@ export default function ProfilePage() {
                                 fontWeight: 600,
                             }}
                         >
-                            Ask AI Assistant
+                            Open E-books
                         </a>
                     </div>
                 </div>

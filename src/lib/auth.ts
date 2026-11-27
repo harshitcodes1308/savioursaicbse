@@ -127,7 +127,7 @@ export async function clearSessionCookie(resHeaders?: Headers) {
 export function hasActivePlan(user: SessionUser): boolean {
     const isGrandfathered = user.isPaid;
     const hasActiveSub =
-        (user.planType === "MONTHLY" || user.planType === "YEARLY") &&
+        (user.planType === "PRO" || user.planType === "BUNDLE") &&
         user.subscriptionStatus === "ACTIVE";
     return isGrandfathered || hasActiveSub;
 }

@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 
-type PlanAction = "FREE" | "MONTHLY" | "YEARLY";
+type PlanAction = "FREE" | "PRO" | "BUNDLE";
 
 /**
  * Admin-only action: Update a user's subscription plan.
@@ -31,8 +31,8 @@ export async function adminUpdateUserPlan(userId: string, plan: PlanAction, cust
                     subscriptionExpiry: null,
                 },
             });
-        } else if (plan === "MONTHLY") {
-            const days = customExpiryDays ?? 30;
+        } else if (plan === "PRO") {
+            const days = customExpiryDays ?? daysUntilBoardsEnd();
             const expiry = new Date();
             expiry.setDate(expiry.getDate() + days);
 
@@ -40,13 +40,13 @@ export async function adminUpdateUserPlan(userId: string, plan: PlanAction, cust
                 where: { id: userId },
                 data: {
                     isPaid: true,
-                    planType: "MONTHLY",
+                    planType: "PRO",
                     subscriptionStatus: "ACTIVE",
                     subscriptionExpiry: expiry,
                 },
             });
-        } else if (plan === "YEARLY") {
-            const days = customExpiryDays ?? 365;
+        } else if (plan === "BUNDLE") {
+            const days = customExpiryDays ?? daysUntilBoardsEnd();
             const expiry = new Date();
             expiry.setDate(expiry.getDate() + days);
 
@@ -54,7 +54,10 @@ export async function adminUpdateUserPlan(userId: string, plan: PlanAction, cust
                 where: { id: userId },
                 data: {
                     isPaid: true,
-                    planType: "YEARLY",
+                    planType: "BUNDLE",
+                    ebooksUnlocked: true,
+                    ebooksUnlockedAt: new Date(),
+                    ebooksUnlockSource: "ADMIN",
                     subscriptionStatus: "ACTIVE",
                     subscriptionExpiry: expiry,
                 },
@@ -67,4 +70,10 @@ export async function adminUpdateUserPlan(userId: string, plan: PlanAction, cust
         console.error("Admin plan update error:", error);
         return { success: false, error: "Failed to update plan" };
     }
+}
+
+/** Paid plans run until CBSE boards end (31 Mar 2027). */
+function daysUntilBoardsEnd(): number {
+    const end = new Date("2027-03-31T23:59:59+05:30").getTime();
+    return Math.max(1, Math.ceil((end - Date.now()) / 86_400_000));
 }

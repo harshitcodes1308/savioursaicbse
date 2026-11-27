@@ -108,7 +108,6 @@ export default function TimelineViewPage() {
                                         key={plan.id}
                                         onClick={() => {
                                             setSelectedPlan(plan);
-                                            router.push(`/dashboard/ai-assistant?video=${encodeURIComponent(plan.videoUrl || "")}&chapter=${plan.chapterId}`);
                                         }}
                                         style={{
                                             backgroundColor: "#0E0E10",
@@ -178,7 +177,7 @@ export default function TimelineViewPage() {
                                                 textAlign: "center",
                                             }}
                                         >
-                                            🤖 Click to study with AI Assistant
+                                            Open Study Flow to learn this chapter
                                         </div>
                                     </div>
                                 ))}

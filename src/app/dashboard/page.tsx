@@ -71,8 +71,7 @@ function calcMMStats(checked: Record<string, boolean>) {
 const PLAN_LABELS: Record<string, string> = {
     FREE: "Free",
     PRO: "Pro",
-    MONTHLY: "Monthly",
-    YEARLY: "Yearly",
+    BUNDLE: "Sidekick Bundle",
 };
 
 function getGreeting(): string {
@@ -193,7 +192,7 @@ export default function DashboardPage() {
 
     const featureCards = [
         { flag: "studyFlow" as const, label: "Study Flow", desc: "Watch → Revise → Practice", path: "/dashboard/study-flow", icon: BookOpen, tagline: "Your guided learning path" },
-        { flag: "aiDoubtSolver" as const, label: "AI Doubt Solver", desc: "Ask anything, get instant answers", path: "/dashboard/ai-assistant", icon: Brain, tagline: "Your 24/7 academic companion", isPremium: true },
+        { flag: "ebooks" as const, label: "Sidekick E-books", desc: "Read exam-focused companions", path: "/dashboard/ebooks", icon: BookOpen, tagline: "Your pocket revision library" },
         { flag: "smartPlanner" as const, label: "Smart Planner", desc: "Your day, mapped intelligently", path: "/dashboard/planner", icon: Calendar, tagline: "Because time waits for no one" },
         { flag: "competencyTest" as const, label: "Competency Test", desc: "PYQ-based timed practice", path: "/dashboard/precision-practice", icon: Trophy, tagline: "Practice like it's the real thing" },
         { flag: "customiseTest" as const, label: "Customise Test", desc: "Build your own MCQ set", path: "/dashboard/tests", icon: FileQuestion, tagline: "Your test, your rules", isPremium: true },
@@ -227,7 +226,7 @@ export default function DashboardPage() {
     const rawPlanType = (profile as any)?.planType ?? "FREE";
     const profileIsPaid = !!(
         (profile as any)?.isPaid ||
-        ((rawPlanType === "MONTHLY" || rawPlanType === "YEARLY") &&
+        ((rawPlanType === "PRO" || rawPlanType === "BUNDLE") &&
             (profile as any)?.subscriptionStatus === "ACTIVE")
     );
     // If isPaid is true but planType is FREE (manual DB change), show "Pro"

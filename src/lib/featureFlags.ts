@@ -3,7 +3,6 @@ export const FEATURE_FLAGS = {
   studyFlow:         true,
   webinar:           true,
   videoLectures:     false,
-  aiDoubtSolver:     true,
   smartPlanner:      true,
   competencyTest:    true,
   customiseTest:     true,
@@ -11,6 +10,7 @@ export const FEATURE_FLAGS = {
   focusMode:         true,
   todoList:          false,
   youtubeDiscovery:  true,   // YouTube-powered Watch step in study flow
+  ebooks:            true,   // Sidekick E-books (₹49 each or ₹299 bundle)
 
   // Hidden - activate later by flipping to true
   numericalMastery:  true,

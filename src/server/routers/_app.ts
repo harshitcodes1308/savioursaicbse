@@ -3,7 +3,6 @@ import { authRouter } from "./auth";
 import { dashboardRouter } from "./dashboard";
 import { plannerRouter } from "./planner";
 import { contentRouter } from "./content";
-import { aiRouter } from "./ai";
 import { testRouter } from "./test";
 import { profileRouter } from "./profile";
 import { strategyRouter } from "./strategy";
@@ -18,7 +17,6 @@ export const appRouter = createTRPCRouter({
     dashboard: dashboardRouter,
     planner: plannerRouter,
     content: contentRouter,
-    ai: aiRouter,
     test: testRouter,
     profile: profileRouter,
     strategy: strategyRouter,

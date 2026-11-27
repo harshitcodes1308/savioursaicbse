@@ -18,12 +18,12 @@ export const dashboardRouter = createTRPCRouter({
             throw new Error("User not found");
         }
 
-        // ── Lazy demotion: if subscription expired, drop them to FREE ──
-        // Yearly plans are one-time so we let them through; monthly plans
-        // (or any plan with an explicit expiry that has passed) get demoted.
+        // ── Lazy demotion: Pro / Bundle are one-time and run until boards end.
+        // Once the expiry passes, drop the account back to FREE (e-books they
+        // bought stay owned).
         const now = new Date();
         const expired =
-            user.planType === "MONTHLY" &&
+            (user.planType === "PRO" || user.planType === "BUNDLE") &&
             user.subscriptionExpiry !== null &&
             user.subscriptionExpiry < now;
 
@@ -43,24 +43,6 @@ export const dashboardRouter = createTRPCRouter({
                 },
             });
             paymentWarning = "EXPIRED";
-        } else if (
-            user.planType === "MONTHLY" &&
-            (user.subscriptionStatus === "CANCELLED" || user.subscriptionStatus === "EXPIRED")
-        ) {
-            // Still in grace period - autopay was halted/cancelled but
-            // the current cycle hasn't ended yet
-            paymentWarning = "CANCELLED";
-        } else if (
-            user.planType === "MONTHLY" &&
-            user.subscriptionStatus === "ACTIVE" &&
-            user.subscriptionExpiry !== null
-        ) {
-            // Warn if subscription expires within 2 days (renewal hasn't triggered yet)
-            const twoDaysFromNow = new Date();
-            twoDaysFromNow.setDate(twoDaysFromNow.getDate() + 2);
-            if (user.subscriptionExpiry <= twoDaysFromNow) {
-                paymentWarning = "EXPIRING_SOON";
-            }
         }
 
         return {
@@ -80,6 +62,9 @@ export const dashboardRouter = createTRPCRouter({
             subscriptionExpiry: user.subscriptionExpiry,
             paymentWarning,
             onboardingComplete: user.onboardingComplete,
+            // Sidekick e-books
+            ebooksUnlocked: user.ebooksUnlocked,
+            ebooksOwned: user.ebooksOwned,
         };
     }),
 

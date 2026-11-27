@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { trpc } from "@/lib/trpc/client";
 import { RazorpayButton } from "@/components/RazorpayButton";
+import { EBOOK_BUNDLE_FEATURES, EBOOK_BUNDLE_PRICE } from "@/lib/ebook-access";
 
 interface UpgradePromptProps {
     featureName: string;
@@ -12,20 +13,19 @@ interface UpgradePromptProps {
     type?: "PRO" | "LNB_CHEMISTRY";
 }
 
-const MONTHLY_FEATURES = [
-    "Unlimited AI Doubt Solver",
-    "Smart Study Planner",
-    "Competency Test (PYQ-based)",
+const PRO_FEATURES = [
     "Customise Test builder",
-    "Flip the Question",
-    "Focus Mode with Pomodoro",
+    "ChronoScroll",
+    "Date Battle Arena",
+    "Access until boards end (March 2027)",
 ];
 
-const YEARLY_FEATURES = [
-    ...MONTHLY_FEATURES,
-    "Priority support",
-    "Early access to new features",
+const BUNDLE_FEATURES = [
+    ...EBOOK_BUNDLE_FEATURES,
+    ...PRO_FEATURES.slice(0, 3),
 ];
+
+const PLAN_PRICES = { PRO: 99, BUNDLE: EBOOK_BUNDLE_PRICE } as const;
 
 const LNB_FEATURES = [
     "120 vital Numericals (4 Sets)",
@@ -37,15 +37,8 @@ const LNB_FEATURES = [
 export function UpgradePrompt({ featureName, description, onClose, type = "PRO" }: UpgradePromptProps) {
     const router = useRouter();
     const { data: session } = trpc.auth.getSession.useQuery();
-    const { data: discount } = trpc.creator.getMyDiscount.useQuery();
-    const [selectedPlan, setSelectedPlan] = useState<"MONTHLY" | "YEARLY">("YEARLY");
+    const [selectedPlan, setSelectedPlan] = useState<"PRO" | "BUNDLE">("BUNDLE");
     const user = session?.user;
-
-    const discountPct = discount?.discountPercentage ?? 0;
-    const creatorName = discount?.creatorName ?? "";
-    // Discount applies to yearly only
-    const monthlyFinal = 199;
-    const yearlyFinal = discountPct > 0 ? Math.round(599 * (1 - discountPct / 100)) : 599;
 
     const handleClose = () => {
         if (onClose) onClose();
@@ -164,7 +157,6 @@ export function UpgradePrompt({ featureName, description, onClose, type = "PRO" 
                                 </div>
                             </div>
                             <RazorpayButton
-                                amount={19}
                                 type="LNB_CHEMISTRY"
                                 email={(user as any)?.email || ""}
                                 name={(user as any)?.name || ""}
@@ -173,17 +165,12 @@ export function UpgradePrompt({ featureName, description, onClose, type = "PRO" 
                             />
                         </>
                     ) : (
-                        /* ── Subscription plans ── */
+                        /* ── One-time plans ── */
                         <>
-                            {/* Plan toggle */}
                             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 20 }}>
-                                {(["MONTHLY", "YEARLY"] as const).map(plan => {
+                                {(["PRO", "BUNDLE"] as const).map(plan => {
                                     const isSelected = selectedPlan === plan;
-                                    const isYearly = plan === "YEARLY";
-                                    const basePrice = plan === "MONTHLY" ? 199 : 599;
-                                    const finalPrice = plan === "MONTHLY" ? monthlyFinal : yearlyFinal;
-                                    // Discount only applies to yearly
-                                    const hasDiscount = discountPct > 0 && isYearly;
+                                    const isBundle = plan === "BUNDLE";
                                     return (
                                         <button
                                             key={plan}
@@ -199,12 +186,12 @@ export function UpgradePrompt({ featureName, description, onClose, type = "PRO" 
                                                 position: "relative",
                                             }}
                                         >
-                                            {isYearly && (
+                                            {isBundle && (
                                                 <div style={{
                                                     position: "absolute",
                                                     top: -8, right: 8,
                                                     background: "var(--accent-gold)",
-                                                    color: "var(--bg-base)",
+                                                    color: "#fff",
                                                     fontFamily: "var(--font-body)",
                                                     fontSize: 8, fontWeight: 700,
                                                     letterSpacing: "0.06em",
@@ -215,34 +202,20 @@ export function UpgradePrompt({ featureName, description, onClose, type = "PRO" 
                                                     Best Value
                                                 </div>
                                             )}
-                                            {hasDiscount ? (
-                                                <div>
-                                                    <div style={{ fontFamily: "var(--font-display)", fontSize: 13, fontWeight: 600, color: "var(--text-muted)", textDecoration: "line-through", opacity: 0.5 }}>
-                                                        ₹{basePrice}
-                                                    </div>
-                                                    <div style={{ fontFamily: "var(--font-display)", fontSize: 22, fontWeight: 700, color: "#22c55e", letterSpacing: "-0.02em" }}>
-                                                        ₹{finalPrice}
-                                                    </div>
-                                                </div>
-                                            ) : (
-                                                <div style={{ fontFamily: "var(--font-display)", fontSize: 22, fontWeight: 700, color: isSelected ? "var(--accent-gold)" : "var(--text-primary)", letterSpacing: "-0.02em" }}>
-                                                    ₹{basePrice}
-                                                </div>
-                                            )}
-                                            <div style={{ fontFamily: "var(--font-body)", fontSize: 11, color: "var(--text-muted)", marginTop: 2 }}>
-                                                {plan === "MONTHLY" ? "per month" : "per year"}
+                                            <div style={{ fontFamily: "var(--font-body)", fontSize: 11, fontWeight: 600, color: "var(--text-muted)", marginBottom: 2 }}>
+                                                {isBundle ? "Sidekick Bundle" : "Pro"}
                                             </div>
-                                            {hasDiscount && (
-                                                <div style={{ fontFamily: "var(--font-body)", fontSize: 9, color: "#22c55e", marginTop: 3, fontWeight: 700 }}>
-                                                    {discountPct}% off via {creatorName}
-                                                </div>
-                                            )}
+                                            <div style={{ fontFamily: "var(--font-display)", fontSize: 22, fontWeight: 700, color: isSelected ? "var(--accent-gold)" : "var(--text-primary)", letterSpacing: "-0.02em" }}>
+                                                ₹{PLAN_PRICES[plan]}
+                                            </div>
+                                            <div style={{ fontFamily: "var(--font-body)", fontSize: 11, color: "var(--text-muted)", marginTop: 2 }}>
+                                                {isBundle ? "one-time · Pro + all e-books" : "one-time"}
+                                            </div>
                                         </button>
                                     );
                                 })}
                             </div>
 
-                            {/* Feature list */}
                             <div style={{
                                 background: "var(--bg-base)",
                                 border: "1px solid var(--bg-border)",
@@ -250,7 +223,7 @@ export function UpgradePrompt({ featureName, description, onClose, type = "PRO" 
                                 padding: "16px",
                                 marginBottom: 20,
                             }}>
-                                {(selectedPlan === "YEARLY" ? YEARLY_FEATURES : MONTHLY_FEATURES).map((f, i) => (
+                                {(selectedPlan === "BUNDLE" ? BUNDLE_FEATURES : PRO_FEATURES).map((f, i) => (
                                     <div key={i} style={{ display: "flex", alignItems: "center", gap: 10, padding: "5px 0" }}>
                                         <span style={{ width: 14, height: 14, borderRadius: 3, background: "rgba(45,129,247,0.15)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 8, color: "var(--accent-gold)", flexShrink: 0 }}>✓</span>
                                         <span style={{ fontFamily: "var(--font-body)", fontSize: 13, color: "var(--text-secondary)" }}>{f}</span>
@@ -259,11 +232,10 @@ export function UpgradePrompt({ featureName, description, onClose, type = "PRO" 
                             </div>
 
                             <RazorpayButton
-                                amount={selectedPlan === "MONTHLY" ? monthlyFinal : yearlyFinal}
-                                type={selectedPlan === "MONTHLY" ? "MONTHLY" : "PRO"}
+                                type={selectedPlan === "BUNDLE" ? "EBOOK_BUNDLE" : "PRO"}
                                 email={(user as any)?.email || ""}
                                 name={(user as any)?.name || ""}
-                                buttonText={`Get ${selectedPlan === "MONTHLY" ? "Monthly" : "Yearly"} Plan - ₹${selectedPlan === "MONTHLY" ? monthlyFinal : yearlyFinal} →`}
+                                buttonText={selectedPlan === "BUNDLE" ? `Get the Bundle - ₹${PLAN_PRICES.BUNDLE} →` : `Get Pro - ₹${PLAN_PRICES.PRO} →`}
                                 onSuccess={() => { if (onClose) onClose(); router.refresh(); }}
                             />
                         </>

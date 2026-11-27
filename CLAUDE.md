@@ -18,7 +18,6 @@ CBSE Class 10 board exam preparation platform with AI-powered study tools.
 
 ## What's been built so far
 - Full dashboard with dynamic plan badge (Free/Monthly/Yearly) and upgrade button for free users
-- AI Doubt Solver (gpt-4o-mini with image/PDF support)
 - Smart Planner (daily study plan generator)
 - Monthly Mission (12-month CBSE prep checklist, localStorage persistence)
 - ChronoScroll (history timeline with Quick Recall)
@@ -26,11 +25,9 @@ CBSE Class 10 board exam preparation platform with AI-powered study tools.
 - Customise Test (custom MCQ generator)
 - Flip the Question (reverse-engineer from answers)
 - Focus Mode (distraction-free timer)
-- Razorpay payment system: Monthly (subscription, plan_SaTud9otdxFFZf, 11 cycles) + Yearly (one-time order, Rs599)
-- Razorpay webhook handler for subscription lifecycle (charged, cancelled, halted, completed)
-- Lazy demotion: monthly users auto-demoted to FREE when subscription expires
-- Payment warning banner on dashboard (amber for cancelled autopay, red for expired)
-- Domin8 Pro bundle activation (code entry, codes start with capital W - secret)
+- Razorpay one-time orders only: Pro Rs99, Sidekick Bundle Rs299 (all e-books + Pro), single e-book Rs49 (prices in src/lib/pricing.ts)
+- Sidekick E-books: src/data/ebooks-config.ts, src/lib/ebook-*.ts, /dashboard/ebooks, PDFs on Vercel Blob
+- Paid plans expire 31 Mar 2027 and are lazily demoted to FREE after that
 - Google OAuth + credentials auth with mandatory phone collection
 - Onboarding flow (6-step cinematic sequence with pricing selection)
 - Feature flags system (src/lib/featureFlags.ts + src/config/feature-flags.ts)
@@ -38,9 +35,9 @@ CBSE Class 10 board exam preparation platform with AI-powered study tools.
 - Vercel Analytics integration
 
 ## Tier structure
-- **Free**: Dashboard, Smart Planner, Monthly Mission only
-- **Monthly/Yearly**: All features (AI Doubt Solver, Competency Test, Customise Test, Flip the Question, Focus Mode, ChronoScroll)
-- **Domin8 Pro**: Activated via secret code (starts with W), grants Yearly access
+- **Free**: see FREE_ROUTES in src/lib/tier-config.ts
+- **Pro (Rs99)** / **Sidekick Bundle (Rs299)**: LOCKED_ROUTES too; Bundle also unlocks every Sidekick e-book
+- AI Doubt Solver, Upstash and Domin8 have been removed
 
 ## Current state / what's in progress
 - Payments working in production with live Razorpay keys

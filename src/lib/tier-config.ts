@@ -7,7 +7,6 @@
 
 /** Routes that require Pro (isPaid = true) */
 export const LOCKED_ROUTES = [
-    "/dashboard/ai-assistant",
     "/dashboard/tests",
     "/dashboard/strategy",
     "/dashboard/notes",
@@ -33,14 +32,11 @@ export const FREE_ROUTES = [
     "/dashboard/precision-practice",
     "/dashboard/numerical-mastery",
     "/dashboard/focus",
+    "/dashboard/ebooks",
 ] as const;
 
 /** Feature info for UpgradePrompt - maps route to display name + description */
 export const FEATURE_INFO: Record<string, { name: string; description: string }> = {
-    "/dashboard/ai-assistant": {
-        name: "AI Assistant",
-        description: "Get instant doubt-solving with image upload, step-by-step solutions, and YouTube video recommendations powered by GPT-4o.",
-    },
     "/dashboard/planner": {
         name: "Smart Study Planner",
         description: "AI-powered study planner that predicts chapter difficulty, distributes topics optimally, and creates daily plans tailored to your schedule.",

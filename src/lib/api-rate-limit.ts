@@ -1,11 +1,8 @@
 /**
  * API Rate Limiter
- * Uses Upstash Redis in production (persists across serverless invocations).
- * Falls back to in-memory for local dev when UPSTASH env vars are missing.
+ * In-memory, per server instance. Good enough to stop rapid repeat requests
+ * (e.g. double-clicking pay); no external store required.
  */
-
-import { Ratelimit } from "@upstash/ratelimit";
-import { Redis } from "@upstash/redis";
 
 // ── Types ──
 
@@ -22,36 +19,7 @@ interface RateLimitResult {
     retryAfterSeconds: number;
 }
 
-// ── Redis-backed limiter (production) ──
-
-const hasRedis = !!(process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN);
-
-const redis = hasRedis
-    ? new Redis({
-          url: process.env.UPSTASH_REDIS_REST_URL!,
-          token: process.env.UPSTASH_REDIS_REST_TOKEN!,
-      })
-    : null;
-
-// Cache Ratelimit instances per config key to avoid re-creating them
-const limiterCache = new Map<string, Ratelimit>();
-
-function getRedisLimiter(config: RateLimitConfig): Ratelimit {
-    const cacheKey = `${config.maxRequests}:${config.windowSeconds}`;
-    let limiter = limiterCache.get(cacheKey);
-    if (!limiter) {
-        limiter = new Ratelimit({
-            redis: redis!,
-            limiter: Ratelimit.slidingWindow(config.maxRequests, `${config.windowSeconds} s`),
-            analytics: false,
-            prefix: "rl",
-        });
-        limiterCache.set(cacheKey, limiter);
-    }
-    return limiter;
-}
-
-// ── In-memory fallback (local dev) ──
+// ── In-memory store ──
 
 interface MemoryEntry {
     count: number;
@@ -93,69 +61,16 @@ function checkMemoryRateLimit(key: string, config: RateLimitConfig): RateLimitRe
     return { allowed: true, remaining: config.maxRequests - entry.count, retryAfterSeconds: 0 };
 }
 
-// ── Public API (same interface for all callers) ──
+// ── Public API ──
 
-/**
- * Check rate limit for a given key (IP, userId, etc.)
- * Uses Redis in production, in-memory locally.
- */
+/** Check rate limit for a given key (IP, userId, etc.). */
 export function checkRateLimit(key: string, config: RateLimitConfig): RateLimitResult {
-    if (!hasRedis) {
-        return checkMemoryRateLimit(key, config);
-    }
-
-    // Upstash ratelimit is async, but our callers expect sync.
-    // Fire the Redis check in background and use a permissive fallback.
-    // To get the full benefit, callers should migrate to checkRateLimitAsync.
-    // For now, run the async check and block via the memory fallback as a
-    // conservative sync guard that still works across cold starts via Redis.
-    const memResult = checkMemoryRateLimit(key, config);
-
-    // Fire async Redis check (best-effort enforcement - blocks repeat offenders
-    // when the memory store resets on cold start, because Redis still has state)
-    getRedisLimiter(config).limit(key).then((result) => {
-        if (!result.success) {
-            // Backfill memory store so subsequent sync calls within this
-            // invocation are also blocked
-            memoryStore.set(key, {
-                count: config.maxRequests,
-                resetTime: result.reset,
-            });
-        }
-    }).catch(() => {
-        // Redis down - memory fallback still active
-    });
-
-    return memResult;
+    return checkMemoryRateLimit(key, config);
 }
 
-/**
- * Async rate limit check - preferred for new code.
- * Uses Redis when available, memory otherwise.
- */
-export async function checkRateLimitAsync(
-    key: string,
-    config: RateLimitConfig
-): Promise<RateLimitResult> {
-    if (!hasRedis) {
-        return checkMemoryRateLimit(key, config);
-    }
-
-    try {
-        const result = await getRedisLimiter(config).limit(key);
-        const retryAfter = result.success
-            ? 0
-            : Math.ceil((result.reset - Date.now()) / 1000);
-
-        return {
-            allowed: result.success,
-            remaining: result.remaining,
-            retryAfterSeconds: Math.max(retryAfter, 0),
-        };
-    } catch {
-        // Redis down - fall back to memory
-        return checkMemoryRateLimit(key, config);
-    }
+/** Async variant kept for existing callers. */
+export async function checkRateLimitAsync(key: string, config: RateLimitConfig): Promise<RateLimitResult> {
+    return checkMemoryRateLimit(key, config);
 }
 
 // ── Pre-configured limiters ──

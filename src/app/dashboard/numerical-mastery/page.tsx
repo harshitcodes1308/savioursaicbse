@@ -23,7 +23,7 @@ export default function NumericalMasteryPage() {
   const rawPlanType = (profile as any)?.planType ?? "FREE";
   const profileIsPaid = !!(
     (profile as any)?.isPaid ||
-    ((rawPlanType === "MONTHLY" || rawPlanType === "YEARLY") &&
+    ((rawPlanType === "PRO" || rawPlanType === "BUNDLE") &&
         (profile as any)?.subscriptionStatus === "ACTIVE")
   );
 

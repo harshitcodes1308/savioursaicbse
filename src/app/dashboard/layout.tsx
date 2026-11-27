@@ -32,7 +32,7 @@ export default function DashboardLayout({
     const paidSource = profile ?? user;
     const isPaid = !!(
         paidSource?.isPaid ||
-        ((paidSource?.planType === "MONTHLY" || paidSource?.planType === "YEARLY") &&
+        ((paidSource?.planType === "PRO" || paidSource?.planType === "BUNDLE") &&
             paidSource?.subscriptionStatus === "ACTIVE")
     );
 

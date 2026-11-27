@@ -3,7 +3,7 @@ import LandingPage from "./LandingPage";
 
 const TITLE = "Saviours AI — Your AI-powered academic OS for CBSE Class 10";
 const DESCRIPTION =
-  "Saviours AI is the AI study platform for CBSE Class 10 board prep: AI doubt solver, smart planner, PYQ competency tests and more. Start free.";
+  "Saviours AI is the study platform for CBSE Class 10 board prep: smart planner, PYQ competency tests, Sidekick e-books and more. Start free.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
     "cbse board prep",
     "best ai for cbse",
     "ai tool for cbse",
-    "cbse doubt solver",
+    "cbse sidekick ebooks",
   ],
   alternates: { canonical: "https://cbse.saviours.pro" },
   openGraph: {

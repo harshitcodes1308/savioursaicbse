@@ -216,7 +216,7 @@ export default function SmartPlannerPage() {
                                                             {plan.subject?.name || "Subject"}
                                                         </div>
                                                         <button
-                                                            onClick={() => router.push(`/dashboard/ai-assistant?topic=${encodeURIComponent(plan.topicName || plan.chapter?.name)}&subject=${plan.subject?.name}`)}
+                                                            onClick={() => router.push("/dashboard/study-flow")}
                                                             style={{
                                                                 fontFamily: "var(--font-body)",
                                                                 fontSize: 11,
@@ -228,7 +228,7 @@ export default function SmartPlannerPage() {
                                                                 cursor: "pointer",
                                                             }}
                                                         >
-                                                            Ask AI →
+                                                            Study →
                                                         </button>
                                                     </div>
                                                     <input

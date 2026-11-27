@@ -8,15 +8,15 @@ const FILTERS = [
   { key: "", label: "All" },
   { key: "paid", label: "Paid" },
   { key: "free", label: "Free" },
-  { key: "monthly", label: "Monthly" },
-  { key: "yearly", label: "Yearly" },
+  { key: "pro", label: "Pro" },
+  { key: "bundle", label: "Bundle" },
   { key: "phone", label: "Phone" },
 ];
 
 const PLAN_OPTIONS = [
   { key: "FREE", label: "Free", color: "#6B6B80" },
-  { key: "MONTHLY", label: "Monthly", color: "#2D81F7" },
-  { key: "YEARLY", label: "Yearly", color: "#3ECF8E" },
+  { key: "PRO", label: "Pro", color: "#2D81F7" },
+  { key: "BUNDLE", label: "Bundle", color: "#3ECF8E" },
 ] as const;
 
 interface UserRow {
@@ -33,7 +33,7 @@ function PlanSwitcher({ user, onUpdated }: { user: UserRow; onUpdated: () => voi
   const [feedback, setFeedback] = useState<string | null>(null);
   const currentPlan = user.planType;
 
-  const handleChange = async (plan: "FREE" | "MONTHLY" | "YEARLY") => {
+  const handleChange = async (plan: "FREE" | "PRO" | "BUNDLE") => {
     if (plan === currentPlan) { setIsOpen(false); return; }
     setLoading(true);
     setFeedback(null);

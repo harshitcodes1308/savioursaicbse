@@ -9,13 +9,13 @@ export const FEATURE_FLAGS = {
   // ── LIVE on launch ──────────────────────────────────────────
   webinar: true,
   videoLectures: false,
-  aiDoubtSolver: true,
   smartPlanner: true,
   customiseTest: true,
   competencyTest: true,
   flipTheQuestion: false,
   focusMode: true,
   todoList: true,
+  ebooks: true,
 
   // ── HIDDEN - built but not exposed in UI ────────────────────
   numericalMastery: true,

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { trpc } from '@/lib/trpc/client';
+import { EBOOK_BUNDLE_FEATURES } from '@/lib/ebook-access';
 
 // ─── WebGL Shader Background ─────────────────────────────────
 
@@ -298,112 +298,65 @@ function PricingCard({
 
 // ─── Pricing Page ─────────────────────────────────────────────
 
-const savioursPlans: PricingCardProps[] = [
+type PlanKey = 'FREE' | 'PRO' | 'BUNDLE';
+
+const savioursPlans: (PricingCardProps & { key: PlanKey })[] = [
   {
+    key: 'FREE',
     planName: 'Free',
     description: 'Start your prep without spending a rupee.',
     price: '0',
     priceSymbol: '₹',
     billingLabel: 'forever',
-    features: ['Smart Planner', 'Monthly Mission', 'Dashboard & Subjects'],
+    features: ['Dashboard', 'Smart Planner', 'Monthly Mission', 'Study Flow', 'Competency Practice', 'Focus Mode', 'Free e-book previews'],
     buttonText: 'Get Started Free',
     buttonVariant: 'secondary',
     isPopular: false,
   },
   {
-    planName: 'Yearly',
-    description: 'Commit to your boards. Best value.',
-    price: '599',
-    originalPrice: '₹999',
+    key: 'PRO',
+    planName: 'Pro',
+    description: 'Every study tool, until your boards end.',
+    price: '99',
     priceSymbol: '₹',
-    billingLabel: '/year',
-    savingsLabel: 'Save ₹1,789 vs monthly',
+    billingLabel: 'one-time',
     features: [
       'Everything in Free',
-      'AI Doubt Solver (unlimited)',
-      'Smart Planner',
-      'Competency Test',
       'Customise Test',
-      'Flip the Question',
-      'Focus Mode',
-      'Priority AI responses',
-      'Early access to new features',
-      'Yearly progress report',
+      'ChronoScroll',
+      'Date Battle Arena',
+      'Access until boards end',
     ],
-    buttonText: 'Get Yearly Access',
-    buttonVariant: 'primary',
-    isPopular: true,
-  },
-  {
-    planName: 'Monthly',
-    description: 'Full access, one month at a time.',
-    price: '199',
-    originalPrice: '₹349',
-    priceSymbol: '₹',
-    billingLabel: '/month',
-    features: [
-      'Everything in Free',
-      'AI Doubt Solver (unlimited)',
-      'Smart Planner',
-      'Competency Test',
-      'Customise Test',
-      'Flip the Question',
-      'Focus Mode',
-    ],
-    buttonText: 'Choose Monthly',
+    buttonText: 'Get Pro',
     buttonVariant: 'primary',
     isPopular: false,
+  },
+  {
+    key: 'BUNDLE',
+    planName: 'Sidekick Bundle',
+    description: 'Pro plus the full Sidekick e-book library.',
+    price: '299',
+    priceSymbol: '₹',
+    billingLabel: 'one-time',
+    savingsLabel: '₹490 of e-books if bought separately',
+    features: EBOOK_BUNDLE_FEATURES,
+    buttonText: 'Get the Bundle',
+    buttonVariant: 'primary',
+    isPopular: true,
   },
 ];
 
 interface AnimatedGlassyPricingProps {
   isMobile: boolean;
-  onSelectPlan: (plan: 'FREE' | 'MONTHLY' | 'YEARLY' | 'DOMIN8', domin8Code?: string) => void;
+  onSelectPlan: (plan: PlanKey) => void;
   userName?: string;
-  // Optional: pass creator discount directly (avoids DB lag in onboarding flow)
-  creatorDiscount?: { discountPercentage: number; creatorName: string } | null;
 }
 
 export default function AnimatedGlassyPricing({
   isMobile,
   onSelectPlan,
   userName,
-  creatorDiscount,
 }: AnimatedGlassyPricingProps) {
-  const [showDomin8Modal, setShowDomin8Modal] = useState(false);
-  const [domin8Code, setDomin8Code] = useState('');
-  const [appliedCoupon, setAppliedCoupon] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      setAppliedCoupon(localStorage.getItem('appliedCoupon'));
-    }
-  }, []);
-
-  // Fall back to DB query if no prop passed (used on /pricing standalone page)
-  const { data: dbDiscount } = trpc.creator.getMyDiscount.useQuery(undefined, {
-    enabled: creatorDiscount === undefined,
-  });
-
-  const activeDiscount = creatorDiscount !== undefined ? creatorDiscount : dbDiscount;
-  const discountPct = activeDiscount?.discountPercentage ?? 0;
-  const creatorName = activeDiscount?.creatorName ?? undefined;
-  // Discount applies to yearly only
-  const yearlyDiscounted = discountPct > 0 ? String(Math.round(599 * (1 - discountPct / 100))) : undefined;
-  const [domin8Error, setDomin8Error] = useState('');
-  const [domin8Loading, setDomin8Loading] = useState(false);
-
-  const handleDomin8Submit = () => {
-    const code = domin8Code.trim();
-    if (!code || !code.startsWith('W')) {
-      setDomin8Error('Invalid code. Please try again.');
-      return;
-    }
-    setDomin8Error('');
-    setDomin8Loading(true);
-    onSelectPlan('DOMIN8', code);
-  };
-
   return (
     <div
       style={{
@@ -414,10 +367,9 @@ export default function AnimatedGlassyPricing({
         alignItems: 'center',
         overflowY: 'auto',
         zIndex: 1000,
-        background: '#FFFFFF',
+        background: 'var(--bg-base, #FFFFFF)',
       }}
     >
-
       <div
         style={{
           position: 'relative',
@@ -429,7 +381,6 @@ export default function AnimatedGlassyPricing({
           animation: 'fadeIn 600ms ease-out both',
         }}
       >
-        {/* Title */}
         <h1
           style={{
             fontFamily: 'var(--font-display)',
@@ -445,7 +396,6 @@ export default function AnimatedGlassyPricing({
           {userName ? `, ${userName.split(' ')[0]}` : ''}
         </h1>
 
-        {/* Subtitle */}
         <p
           style={{
             fontFamily: 'var(--font-body)',
@@ -455,10 +405,9 @@ export default function AnimatedGlassyPricing({
             marginBottom: isMobile ? '32px' : '48px',
           }}
         >
-          Your boards are in 10 months. Every day counts.
+          One-time payments. No subscriptions, no autopay.
         </p>
 
-        {/* Cards grid */}
         <div
           style={{
             display: 'grid',
@@ -468,43 +417,13 @@ export default function AnimatedGlassyPricing({
             alignItems: 'start',
           }}
         >
-          {savioursPlans.map((plan, i) => {
-            const isMonthlyCoupon = plan.planName === 'Monthly' && appliedCoupon === 'SAVIOURS40';
-            const displayPrice = isMonthlyCoupon ? '349' : plan.price;
-            const originalPriceDisplay = isMonthlyCoupon ? undefined : plan.originalPrice;
-
-            return (
-              <div
-                key={plan.planName}
-                style={{
-                  animation: `slideInUp 0.5s ease-out ${i * 100}ms both`,
-                }}
-              >
-                <PricingCard
-                  {...plan}
-                  price={displayPrice}
-                  originalPrice={originalPriceDisplay}
-                  discountedPrice={
-                    plan.planName === 'Yearly' ? yearlyDiscounted : isMonthlyCoupon ? '199' : undefined
-                  }
-                  discountPct={
-                    plan.planName === 'Yearly' ? discountPct || undefined : isMonthlyCoupon ? 40 : undefined
-                  }
-                  creatorName={
-                    plan.planName === 'Yearly' ? creatorName : isMonthlyCoupon ? 'SAVIOURS40' : undefined
-                  }
-                  onClick={() =>
-                    onSelectPlan(
-                      plan.planName.toUpperCase() as 'FREE' | 'MONTHLY' | 'YEARLY'
-                    )
-                  }
-                />
-              </div>
-            );
-          })}
+          {savioursPlans.map(({ key, ...plan }, i) => (
+            <div key={key} style={{ animation: `slideInUp 0.5s ease-out ${i * 100}ms both` }}>
+              <PricingCard {...plan} onClick={() => onSelectPlan(key)} />
+            </div>
+          ))}
         </div>
 
-        {/* Footer */}
         <p
           style={{
             fontFamily: 'var(--font-body)',
@@ -514,178 +433,9 @@ export default function AnimatedGlassyPricing({
             opacity: 0.8,
           }}
         >
-          Secure payment via Razorpay. Cancel anytime.
+          Secure payment via Razorpay. One-time payment, no subscriptions.
         </p>
       </div>
-
-      {/* ── Domin8 Pro Code Modal ── */}
-      {showDomin8Modal && (
-        <div
-          style={{
-            position: 'fixed',
-            inset: 0,
-            zIndex: 2000,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            background: 'rgba(0,0,0,0.7)',
-            backdropFilter: 'blur(8px)',
-            animation: 'fadeIn 200ms ease-out both',
-          }}
-          onClick={(e) => { if (e.target === e.currentTarget && !domin8Loading) setShowDomin8Modal(false); }}
-        >
-          <div
-            style={{
-              background: '#FFFFFF',
-              border: '1px solid var(--border)',
-              borderRadius: '20px',
-              padding: isMobile ? '28px 22px' : '36px 32px',
-              maxWidth: '420px',
-              width: isMobile ? 'calc(100% - 32px)' : '100%',
-              boxShadow: '0 12px 40px rgba(0,0,0,0.1)',
-              animation: 'slideInUp 0.4s ease-out both',
-            }}
-          >
-            {/* Header */}
-            <div
-              style={{
-                fontFamily: 'var(--font-display)',
-                fontSize: '24px',
-                fontWeight: 700,
-                color: 'var(--text-primary)',
-                textAlign: 'center',
-                marginBottom: '6px',
-              }}
-            >
-              Domin8 <span style={{ color: 'var(--brand-blue)' }}>Pro</span>
-            </div>
-            <p
-              style={{
-                fontFamily: 'var(--font-body)',
-                fontSize: '13px',
-                color: 'var(--text-secondary)',
-                textAlign: 'center',
-                marginBottom: '24px',
-                lineHeight: 1.5,
-              }}
-            >
-              Enter the special code provided to you
-            </p>
-
-            {domin8Loading ? (
-              <div style={{
-                display: 'flex', flexDirection: 'column', alignItems: 'center',
-                gap: '16px', padding: '20px 0',
-              }}>
-                <div style={{
-                  width: 36, height: 36, borderRadius: '50%',
-                  border: '3px solid var(--border)',
-                  borderTopColor: 'var(--brand-blue)',
-                  animation: 'spin360 0.7s linear infinite',
-                }} />
-                <div style={{
-                  fontFamily: 'var(--font-body)',
-                  fontSize: '14px', color: 'var(--text-muted)',
-                }}>
-                  Activating your access...
-                </div>
-              </div>
-            ) : (
-              <>
-                {/* Code Input */}
-                <input
-                  type="text"
-                  value={domin8Code}
-                  onChange={(e) => { setDomin8Code(e.target.value); setDomin8Error(''); }}
-                  onKeyDown={(e) => { if (e.key === 'Enter') handleDomin8Submit(); }}
-                  placeholder="Enter your code"
-                  autoFocus
-                  style={{
-                    width: '100%',
-                    padding: '14px 16px',
-                    borderRadius: '12px',
-                    border: domin8Error
-                      ? '1px solid #ef4444'
-                      : '1px solid var(--border)',
-                    background: '#F9FAFB',
-                    color: 'var(--text-primary)',
-                    fontFamily: 'var(--font-display)',
-                    fontSize: '16px',
-                    letterSpacing: '0.08em',
-                    outline: 'none',
-                    boxSizing: 'border-box',
-                    transition: 'border-color 200ms ease',
-                    textAlign: 'center',
-                  }}
-                  onFocus={(e) => {
-                    if (!domin8Error) e.currentTarget.style.borderColor = 'var(--brand-blue)';
-                  }}
-                  onBlur={(e) => {
-                    if (!domin8Error) e.currentTarget.style.borderColor = 'var(--border)';
-                  }}
-                />
-
-                {/* Error */}
-                {domin8Error && (
-                  <div
-                    style={{
-                      fontFamily: 'var(--font-body)',
-                      fontSize: '12px',
-                      color: '#ef4444',
-                      textAlign: 'center',
-                      marginTop: '10px',
-                    }}
-                  >
-                    {domin8Error}
-                  </div>
-                )}
-
-                {/* Submit Button */}
-                <button
-                  onClick={handleDomin8Submit}
-                  style={{
-                    width: '100%',
-                    padding: '13px 24px',
-                    borderRadius: '100px',
-                    fontFamily: 'var(--font-display)',
-                    fontSize: '15px',
-                    letterSpacing: '0.03em',
-                    cursor: 'pointer',
-                    background: 'var(--brand-blue)',
-                    color: '#FFFFFF',
-                    border: 'none',
-                    fontWeight: 600,
-                    marginTop: '18px',
-                    transition: 'all 200ms ease',
-                  }}
-                  onMouseOver={(e) => { e.currentTarget.style.filter = 'brightness(1.1)'; }}
-                  onMouseOut={(e) => { e.currentTarget.style.filter = 'none'; }}
-                >
-                  Activate Access
-                </button>
-
-                {/* Cancel */}
-                <button
-                  onClick={() => setShowDomin8Modal(false)}
-                  style={{
-                    width: '100%',
-                    padding: '10px',
-                    background: 'transparent',
-                    border: 'none',
-                    fontFamily: 'var(--font-body)',
-                    fontSize: '12px',
-                    color: 'var(--text-secondary)',
-                    cursor: 'pointer',
-                    marginTop: '10px',
-                  }}
-                >
-                  Cancel
-                </button>
-              </>
-            )}
-          </div>
-        </div>
-      )}
     </div>
   );
 }

@@ -66,17 +66,15 @@ export async function GET(req: NextRequest) {
 
       const isPaidUser =
         user.isPaid ||
-        ((user.planType === "MONTHLY" || user.planType === "YEARLY") &&
+        ((user.planType === "PRO" || user.planType === "BUNDLE") &&
           user.subscriptionStatus === "ACTIVE");
 
       if (isPaidUser && user.subscriptionExpiry) {
         const expiry = new Date(user.subscriptionExpiry);
-        if (user.planType === "MONTHLY") {
-          purchaseDate = new Date(expiry.getTime() - 30 * 24 * 60 * 60 * 1000);
-          saleAmount = 199;
-        } else if (user.planType === "YEARLY") {
-          purchaseDate = new Date(expiry.getTime() - 365 * 24 * 60 * 60 * 1000);
-          saleAmount = 599;
+        if (user.planType === "PRO" || user.planType === "BUNDLE") {
+          // One-time purchase; approximate the purchase date from account creation.
+          purchaseDate = user.createdAt;
+          saleAmount = user.planType === "BUNDLE" ? 299 : 99;
         }
 
         // Cap to creation date if calculated date is before creation
@@ -121,8 +119,8 @@ export async function GET(req: NextRequest) {
     // Calculate aggregated stats
     const totalSignups = filteredUsers.length;
     const paidUsers = filteredUsers.filter((u) => u.isPaid);
-    const monthlyCount = paidUsers.filter((u) => u.planType === "MONTHLY").length;
-    const yearlyCount = paidUsers.filter((u) => u.planType === "YEARLY").length;
+    const monthlyCount = paidUsers.filter((u) => u.planType === "PRO").length;
+    const yearlyCount = paidUsers.filter((u) => u.planType === "BUNDLE").length;
     const totalRevenueShare = filteredUsers.reduce((sum, u) => sum + u.revenueShare, 0);
 
     return NextResponse.json({

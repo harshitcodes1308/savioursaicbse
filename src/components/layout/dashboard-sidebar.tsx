@@ -14,9 +14,9 @@ import {
   Calendar,
   Target,
   BookOpen,
+  BookMarked,
   Video,
   Presentation,
-  Brain,
   Timer,
   Calculator,
   Compass,
@@ -35,7 +35,7 @@ const ROUTE_FLAG_MAP: Partial<Record<string, keyof typeof FEATURE_FLAGS>> = {
   "/dashboard/study-flow": "studyFlow",
   "/dashboard/webinar": "webinar",
   "/dashboard/video-lectures": "videoLectures",
-  "/dashboard/ai-assistant": "aiDoubtSolver",
+  "/dashboard/ebooks": "ebooks",
   "/dashboard/planner": "smartPlanner",
   "/dashboard/tests": "customiseTest",
   "/dashboard/precision-practice": "competencyTest",
@@ -96,12 +96,12 @@ const FREE_NAV_GROUPS: NavGroup[] = [
       { icon: Trophy, label: "Competency Test",   href: "/dashboard/precision-practice" },
       { icon: Calculator, label: "Numerical Mastery", href: "/dashboard/numerical-mastery" },
       { icon: Compass, label: "Focus Mode",        href: "/dashboard/focus" },
+      { icon: BookMarked, label: "Sidekick E-books", href: "/dashboard/ebooks" },
     ],
   },
   {
     label: "PRO",
     items: [
-      { icon: Brain, label: "AI Doubt Solver",   href: "/dashboard/ai-assistant" },
       { icon: FileQuestion, label: "Customise Test",    href: "/dashboard/tests" },
       { icon: RefreshCw, label: "Flip the Question", href: "/dashboard/flip-the-question" },
       { icon: Timer, label: "ChronoScroll",      href: "/dashboard/chronoscroll" },
@@ -129,7 +129,7 @@ const PAID_NAV_GROUPS: NavGroup[] = [
     items: [
       { icon: BookOpen, label: "Study Flow",        href: "/dashboard/study-flow" },
       { icon: Video, label: "Video Lectures",    href: "/dashboard/video-lectures" },
-      { icon: Brain, label: "AI Doubt Solver",   href: "/dashboard/ai-assistant" },
+      { icon: BookMarked, label: "Sidekick E-books", href: "/dashboard/ebooks" },
       { icon: Timer, label: "ChronoScroll",      href: "/dashboard/chronoscroll" },
       { icon: Calculator, label: "Numerical Mastery", href: "/dashboard/numerical-mastery" },
       { icon: Compass, label: "Focus Mode",        href: "/dashboard/focus" },
@@ -150,7 +150,7 @@ const PAID_NAV_GROUPS: NavGroup[] = [
 // Mobile bottom tab bar items
 const MOBILE_TABS = [
   { icon: LayoutDashboard, label: "Home", href: "/dashboard" },
-  { icon: Brain, label: "Study", href: "/dashboard/ai-assistant" },
+  { icon: BookOpen, label: "Study", href: "/dashboard/study-flow" },
   { icon: Trophy, label: "Practice", href: "/dashboard/precision-practice" },
   { icon: Compass, label: "Focus", href: "/dashboard/focus" },
   { icon: User, label: "Account", href: "/dashboard/profile" },
@@ -187,8 +187,8 @@ export default function DashboardSidebar({
     : "U";
 
   const planLabel =
-    planType === "MONTHLY" ? "Monthly Plan" :
-    planType === "YEARLY" ? "Yearly Plan" :
+    planType === "BUNDLE" ? "Sidekick Bundle" :
+    planType === "PRO" ? "Pro Plan" :
     isPaid ? "Pro Plan" :
     "Free Plan";
 

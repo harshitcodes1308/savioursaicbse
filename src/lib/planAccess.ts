@@ -1,19 +1,18 @@
-export type Plan = 'free' | 'monthly' | 'yearly';
+export type Plan = 'free' | 'pro';
 
+// Pro (₹99 one-time) and the Sidekick Bundle (₹299 one-time) both map to 'pro'.
 export const PLAN_FEATURES: Record<string, Plan[]> = {
-  aiDoubtSolver:   ['monthly', 'yearly'],
-  smartPlanner:    ['free', 'monthly', 'yearly'],
-  competencyTest:  ['monthly', 'yearly'],
-  customiseTest:   ['monthly', 'yearly'],
-  flipTheQuestion: ['monthly', 'yearly'],
-  focusMode:       ['monthly', 'yearly'],
-  todoList:        ['free', 'monthly', 'yearly'],
-  chronoScroll:    ['monthly', 'yearly'],
-  numericalMastery:['monthly', 'yearly'],
-  dateBattleArena: ['monthly', 'yearly'],
+  smartPlanner:     ['free', 'pro'],
+  competencyTest:   ['pro'],
+  customiseTest:    ['pro'],
+  flipTheQuestion:  ['pro'],
+  focusMode:        ['pro'],
+  todoList:         ['free', 'pro'],
+  chronoScroll:     ['pro'],
+  numericalMastery: ['pro'],
+  dateBattleArena:  ['pro'],
+  ebooks:           [], // Per-book (₹49) or ₹299 bundle; see src/lib/ebook-access.ts.
 };
-
-export const AI_DOUBT_FREE_LIMIT = 3; // queries per day for free users
 
 export function canAccess(feature: string, plan: Plan): boolean {
   const allowed = PLAN_FEATURES[feature];
@@ -22,9 +21,7 @@ export function canAccess(feature: string, plan: Plan): boolean {
 }
 
 export function getUserPlan(isPaid: boolean, planType?: string): Plan {
-  if (!isPaid && planType !== 'MONTHLY' && planType !== 'YEARLY') return 'free';
-  if (planType === 'MONTHLY') return 'monthly';
-  if (planType === 'YEARLY') return 'yearly';
-  if (isPaid) return 'yearly'; // grandfathered
+  if (planType === 'PRO' || planType === 'BUNDLE') return 'pro';
+  if (isPaid) return 'pro'; // grandfathered
   return 'free';
 }
