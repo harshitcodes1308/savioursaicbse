@@ -36,6 +36,7 @@ Feature visibility is controlled in `src/lib/featureFlags.ts`. The lists below d
 | Subjects | Free and Pro | Browse CBSE subjects and their chapter structure. |
 | Profile and Activity | Free and Pro | Manage profile details and review study activity. |
 | Competency Test | Free and Pro | Timed, PYQ-based question practice with accuracy, timing, and chapter-level analysis. |
+| Cheat Sheets | Free | Downloadable CBSE Class 10 cheat sheet PDFs for Mathematics, Physics, Chemistry and Biology, served from `public/cheat-sheets/`. |
 | Customise Test | Pro/Bundle | Builds timed MCQ tests from the Competency Test question banks for the chosen chapters. No AI call. |
 | Focus Mode | Free and Pro | Pomodoro and deep-focus sessions with logging and recent-session history. |
 | Numerical Mastery | Free and Pro | Science numerical practice organised by chapter and topic, with formulas and worked examples. |

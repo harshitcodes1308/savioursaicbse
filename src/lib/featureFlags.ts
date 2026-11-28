@@ -10,6 +10,7 @@ export const FEATURE_FLAGS = {
   todoList:          false,
   youtubeDiscovery:  true,   // YouTube-powered Watch step in study flow
   ebooks:            true,   // Sidekick E-books (₹49 each or ₹299 bundle)
+  cheatSheets:       true,   // Free downloadable cheat sheet PDFs
 
   // Hidden - activate later by flipping to true
   numericalMastery:  true,

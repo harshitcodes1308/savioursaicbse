@@ -25,6 +25,7 @@ CBSE Class 10 board exam preparation platform with AI-powered study tools.
 - Customise Test (MCQ tests built from the Competency question banks via src/lib/question-bank.ts; Science banks are ICSE-sourced, only CBSE-matching chapters are mapped)
 - Flip the Question (reverse-engineer from answers)
 - Focus Mode (distraction-free timer)
+- Cheat Sheets (free downloadable PDFs in public/cheat-sheets/, page at /dashboard/cheat-sheets)
 - Razorpay one-time orders only: Pro Rs99, Sidekick Bundle Rs299 (all e-books + Pro), single e-book Rs49 (prices in src/lib/pricing.ts)
 - Sidekick E-books: src/data/ebooks-config.ts, src/lib/ebook-*.ts, /dashboard/ebooks, PDFs on Vercel Blob
 - Paid plans expire 31 Mar 2027 and are lazily demoted to FREE after that

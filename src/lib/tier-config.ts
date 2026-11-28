@@ -32,6 +32,7 @@ export const FREE_ROUTES = [
     "/dashboard/numerical-mastery",
     "/dashboard/focus",
     "/dashboard/ebooks",
+    "/dashboard/cheat-sheets",
 ] as const;
 
 /** Feature info for UpgradePrompt - maps route to display name + description */

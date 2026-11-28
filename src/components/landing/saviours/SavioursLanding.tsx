@@ -134,7 +134,8 @@ const TOOLS: Tool[] = [
   { glyph: "◷", tier: "PAID", name: "ChronoScroll", meta: "Rapid", desc: "A revision card stack for History: concepts, key dates and events, in order.", tags: ["History"], href: "/dashboard/chronoscroll" },
   { glyph: "⚔", tier: "PAID", name: "Date Battle Arena", meta: "Timed", desc: "A fast history-date game with streaks, so key dates actually stick.", tags: ["History", "Game"], href: "/dashboard/date-battle" },
   { glyph: "◫", tier: "PAID", name: "Customise Test", meta: "Any chapter", desc: "Build a test from specific chapters. Drill exactly where you're weak.", tags: ["Custom"], href: "/dashboard/tests" },
-  { glyph: "◍", tier: "FREE", name: "Monthly Mission", meta: "12 months", desc: "Structured study broken into monthly goals, with syllabus coverage you can track.", tags: ["Roadmap"], href: "/dashboard", wide: true },
+  { glyph: "▤", tier: "FREE", name: "Cheat Sheets", meta: "Printable PDFs", desc: "Every formula, reaction and definition for Maths, Physics, Chemistry and Biology. Download and revise the night before.", tags: ["Free", "Download"], href: "/dashboard/cheat-sheets" },
+  { glyph: "◍", tier: "FREE", name: "Monthly Mission", meta: "12 months", desc: "Structured study broken into monthly goals, with syllabus coverage you can track.", tags: ["Roadmap"], href: "/dashboard" },
 ];
 
 function Toolkit() {
@@ -204,6 +205,7 @@ function TryIt() {
           <ul className="sv-list">
             <li>Smart Planner, Monthly Mission and Focus Mode</li>
             <li>Free previews of every Sidekick e-book</li>
+            <li>Downloadable cheat sheets for Maths and Science</li>
             <li>No card or payment required</li>
           </ul>
           <Link href="/signup" className="sv-btn sv-btn-primary sv-btn-block">Start Free →</Link>

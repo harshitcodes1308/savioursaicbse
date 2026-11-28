@@ -15,6 +15,7 @@ export const FEATURE_FLAGS = {
   focusMode: true,
   todoList: true,
   ebooks: true,
+  cheatSheets: true,
 
   // ── HIDDEN - built but not exposed in UI ────────────────────
   numericalMastery: true,

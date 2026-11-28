@@ -34,6 +34,7 @@ const ROUTE_FLAG_MAP: Partial<Record<string, keyof typeof FEATURE_FLAGS>> = {
   "/dashboard/study-flow": "studyFlow",
   "/dashboard/video-lectures": "videoLectures",
   "/dashboard/ebooks": "ebooks",
+  "/dashboard/cheat-sheets": "cheatSheets",
   "/dashboard/planner": "smartPlanner",
   "/dashboard/tests": "customiseTest",
   "/dashboard/precision-practice": "competencyTest",
@@ -94,6 +95,7 @@ const FREE_NAV_GROUPS: NavGroup[] = [
       { icon: Calculator, label: "Numerical Mastery", href: "/dashboard/numerical-mastery" },
       { icon: Compass, label: "Focus Mode",        href: "/dashboard/focus" },
       { icon: BookMarked, label: "Sidekick E-books", href: "/dashboard/ebooks" },
+      { icon: FileText, label: "Cheat Sheets",     href: "/dashboard/cheat-sheets" },
     ],
   },
   {
@@ -126,6 +128,7 @@ const PAID_NAV_GROUPS: NavGroup[] = [
       { icon: BookOpen, label: "Study Flow",        href: "/dashboard/study-flow" },
       { icon: Video, label: "Video Lectures",    href: "/dashboard/video-lectures" },
       { icon: BookMarked, label: "Sidekick E-books", href: "/dashboard/ebooks" },
+      { icon: FileText, label: "Cheat Sheets",     href: "/dashboard/cheat-sheets" },
       { icon: Timer, label: "ChronoScroll",      href: "/dashboard/chronoscroll" },
       { icon: Calculator, label: "Numerical Mastery", href: "/dashboard/numerical-mastery" },
       { icon: Compass, label: "Focus Mode",        href: "/dashboard/focus" },

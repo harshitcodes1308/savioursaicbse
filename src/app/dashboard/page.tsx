@@ -20,6 +20,7 @@ import {
   Compass,
   Trophy,
   FileQuestion,
+  FileText,
   RefreshCw,
   Swords
 } from "lucide-react";
@@ -191,6 +192,7 @@ export default function DashboardPage() {
     const featureCards = [
         { flag: "studyFlow" as const, label: "Study Flow", desc: "Watch → Revise → Practice", path: "/dashboard/study-flow", icon: BookOpen, tagline: "Your guided learning path" },
         { flag: "ebooks" as const, label: "Sidekick E-books", desc: "Read exam-focused companions", path: "/dashboard/ebooks", icon: BookOpen, tagline: "Your pocket revision library" },
+        { flag: "cheatSheets" as const, label: "Cheat Sheets", desc: "Free printable revision PDFs", path: "/dashboard/cheat-sheets", icon: FileText, tagline: "Every formula on one page" },
         { flag: "smartPlanner" as const, label: "Smart Planner", desc: "Your day, mapped intelligently", path: "/dashboard/planner", icon: Calendar, tagline: "Because time waits for no one" },
         { flag: "competencyTest" as const, label: "Competency Test", desc: "PYQ-based timed practice", path: "/dashboard/precision-practice", icon: Trophy, tagline: "Practice like it's the real thing" },
         { flag: "customiseTest" as const, label: "Customise Test", desc: "Build your own MCQ set", path: "/dashboard/tests", icon: FileQuestion, tagline: "Your test, your rules", isPremium: true },
