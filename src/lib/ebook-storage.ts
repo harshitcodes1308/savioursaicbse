@@ -29,7 +29,21 @@ export async function getEbookUrl(ebookId: string, variant: EbookVariant): Promi
   if (!blobConfigured()) {
     throw new Error("Ebook storage is not configured (BLOB_READ_WRITE_TOKEN missing)");
   }
-  const pathname = blobPathname(ebookId, variant);
+  return signedGetUrl(blobPathname(ebookId, variant));
+}
+
+/** Cover images live next to the PDFs in the private store, built from page 1 by `npm run ebooks:publish`. */
+export function coverBlobPathname(ebookId: string): string {
+  return `sidekick/covers/${ebookId}.webp`;
+}
+
+/** Signed link to an e-book cover, or null when covers are read from ./private-ebooks/covers in local dev. */
+export async function getEbookCoverUrl(ebookId: string): Promise<string | null> {
+  if (!blobConfigured()) return null;
+  return signedGetUrl(coverBlobPathname(ebookId));
+}
+
+async function signedGetUrl(pathname: string): Promise<string> {
   const validUntil = Date.now() + LINK_TTL_MS;
   const token = await issueSignedToken({ pathname, operations: ["get"], validUntil });
   const { presignedUrl } = await presignUrl(token, { operation: "get", pathname, access: "private", validUntil });

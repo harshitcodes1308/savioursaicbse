@@ -4,6 +4,10 @@ import { EBOOK_SUBJECTS } from "@/data/ebooks-config";
 export const EBOOK_SINGLE_PRICE = 49; // ₹ per ebook
 export const EBOOK_BUNDLE_PRICE = 299; // ₹ all ebooks (incl. upcoming) + Pro plan
 export const EBOOK_PREVIEW_PAGES = 5;
+const PRO_PRICE = 99; // ₹, matches ORDER_PRICES.PRO
+
+/** What the bundle's contents cost if bought separately: every e-book plus Pro. */
+export const EBOOK_BUNDLE_VALUE = EBOOK_SINGLE_PRICE * EBOOK_SUBJECTS.length + PRO_PRICE;
 
 export const EBOOK_SINGLE_PAISE = EBOOK_SINGLE_PRICE * 100;
 export const EBOOK_BUNDLE_PAISE = EBOOK_BUNDLE_PRICE * 100;

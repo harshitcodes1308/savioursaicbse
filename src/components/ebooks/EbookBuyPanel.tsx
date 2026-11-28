@@ -3,8 +3,7 @@
 import { trpc } from "@/lib/trpc/client";
 import { RazorpayButton } from "@/components/RazorpayButton";
 import { AppIcon } from "@/components/ui/AppIcon";
-import { EBOOK_SUBJECTS } from "@/data/ebooks-config";
-import { EBOOK_BUNDLE_FEATURES, EBOOK_BUNDLE_PRICE, EBOOK_SINGLE_PRICE } from "@/lib/ebook-access";
+import { EBOOK_BUNDLE_FEATURES, EBOOK_BUNDLE_PRICE, EBOOK_BUNDLE_VALUE, EBOOK_SINGLE_PRICE } from "@/lib/ebook-access";
 
 /** Buy options for one ebook: ₹49 single, or the ₹299 bundle (all ebooks + Pro). */
 export function EbookBuyPanel({ ebookId, ebookName, compact = false }: { ebookId: string; ebookName: string; compact?: boolean }) {
@@ -38,7 +37,7 @@ export function EbookBuyPanel({ ebookId, ebookName, compact = false }: { ebookId
           <div style={{ display: "flex", alignItems: "baseline", gap: 6, margin: "6px 0 4px" }}>
             <span style={price}>₹{EBOOK_BUNDLE_PRICE}</span>
             <span style={{ color: "var(--text-muted)", font: "400 12px var(--font-body)" }}>
-              <s>₹{EBOOK_SINGLE_PRICE * EBOOK_SUBJECTS.length}</s> one-time
+              <s>₹{EBOOK_BUNDLE_VALUE}</s> one-time
             </span>
           </div>
           <ul style={{ listStyle: "none", padding: 0, margin: "6px 0 12px", display: "grid", gap: 5 }}>

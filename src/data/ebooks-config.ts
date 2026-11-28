@@ -13,18 +13,13 @@ const sidekick = (id: string): EbookPdf[] => [{ label: "Sidekick E-book", pdfPat
 
 // CBSE Class 10 Sidekick library. Each id maps to:
 //   private storage: sidekick/full/<id>.pdf and sidekick/preview/<id>.pdf
-//   cover image:     public/ebook-covers/<id>.webp
+//   cover image:     sidekick/covers/<id>.webp (built from page 1)
 export const EBOOK_SUBJECTS: EbookSubject[] = [
-  { id: "mathematics", name: "Mathematics", icon: "book", color: "#2D81F7", pdfs: sidekick("mathematics"), description: "Formulas, worked examples and NCERT-style practice sets." },
-  { id: "science", name: "Science", icon: "book", color: "#2D81F7", pdfs: sidekick("science"), description: "Physics, chemistry and biology concepts, diagrams and numericals." },
-  { id: "history", name: "History", icon: "book", color: "#2D81F7", pdfs: sidekick("history"), description: "Events, dates, map work and source-based revision." },
-  { id: "geography", name: "Geography", icon: "book", color: "#2D81F7", pdfs: sidekick("geography"), description: "Resources, agriculture, industries and map practice." },
-  { id: "political-science", name: "Political Science", icon: "book", color: "#2D81F7", pdfs: sidekick("political-science"), description: "Power sharing, federalism, parties and democracy." },
-  { id: "economics", name: "Economics", icon: "book", color: "#2D81F7", pdfs: sidekick("economics"), description: "Development, sectors, money, credit and globalisation." },
-  { id: "english", name: "English", icon: "book", color: "#2D81F7", pdfs: sidekick("english"), description: "First Flight, Footprints, grammar and writing skills." },
-  { id: "hindi", name: "Hindi", icon: "book", color: "#2D81F7", pdfs: sidekick("hindi"), description: "Kshitij, Kritika, vyakaran and lekhan." },
-  { id: "information-technology", name: "Information Technology", icon: "book", color: "#2D81F7", pdfs: sidekick("information-technology"), description: "Digital documentation, spreadsheets, databases and web apps." },
-  { id: "artificial-intelligence", name: "Artificial Intelligence", icon: "book", color: "#2D81F7", pdfs: sidekick("artificial-intelligence"), description: "AI project cycle, data, modelling and evaluation." },
+  { id: "mathematics", name: "Mathematics", icon: "book", color: "#2D81F7", pdfs: sidekick("mathematics"), description: "Every chapter with clear steps, worked examples, case studies and board-style practice." },
+  { id: "science", name: "Science", icon: "book", color: "#2D81F7", pdfs: sidekick("science"), description: "Chemistry, biology and physics with diagrams, numericals, case studies and the 14 lab experiments." },
+  { id: "social-science", name: "Social Science", icon: "book", color: "#2D81F7", pdfs: sidekick("social-science"), description: "History, geography, political science and economics with timelines, map work and an answer-writing guide." },
+  { id: "english", name: "English Language & Literature", icon: "book", color: "#2D81F7", pdfs: sidekick("english"), description: "Reading, writing, grammar, First Flight and Footprints Without Feet with model answers." },
+  { id: "information-technology", name: "Information Technology", icon: "book", color: "#2D81F7", pdfs: sidekick("information-technology"), description: "Networking, HTML, CSS and cyber ethics in plain words, with every syllabus tag and a full practical guide." },
 ];
 
 export function getEbookBySlug(slug: string): EbookSubject | undefined {

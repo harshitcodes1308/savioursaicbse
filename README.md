@@ -19,7 +19,7 @@
 
 Saviours AI gives CBSE Class 10 students a structured place to plan study time, learn chapter-by-chapter, practise exam-style questions, and track preparation. The product has a Free plan, **Pro for ₹99 one-time**, and the **Sidekick Bundle for ₹299 one-time**.
 
-Sidekick Ebooks are an in-platform reading library. A student can buy any e-book for ₹49, or get all 10 current e-books, every upcoming Sidekick e-book, and Saviours AI Pro with the ₹299 bundle. Students read the books in the React PDF viewer; download controls are intentionally not provided.
+Sidekick Ebooks are an in-platform reading library. A student can buy any e-book for ₹49, or get all 5 current e-books, every upcoming Sidekick e-book, and Saviours AI Pro with the ₹299 bundle. Students read the books in the React PDF viewer; download controls are intentionally not provided.
 
 ## Current product status
 
@@ -62,7 +62,7 @@ The AI Doubt Solver has been removed from this product.
 |---|---:|---|
 | Free | ₹0 | Core free tools plus free previews of every Sidekick e-book. |
 | Pro | **₹99 one-time** | Full access to paid learning tools until boards end (31 March 2027). Sidekick Ebooks are not included. |
-| Sidekick Bundle | **₹299 one-time** | All 10 Sidekick e-books, every upcoming Sidekick e-book, and Saviours AI Pro. |
+| Sidekick Bundle | **₹299 one-time** | All 5 Sidekick e-books, every upcoming Sidekick e-book, and Saviours AI Pro. |
 
 - Pro is a one-time Razorpay purchase; it is not a subscription. There is no monthly plan.
 - Each Sidekick e-book costs ₹49 when purchased separately.
@@ -73,7 +73,7 @@ The AI Doubt Solver has been removed from this product.
 
 ## Sidekick Ebooks setup
 
-The library is defined in `src/data/ebooks-config.ts`: Mathematics, Science, History, Geography, Political Science, Economics, English, Hindi, Information Technology and Artificial Intelligence.
+The library is defined in `src/data/ebooks-config.ts`: Mathematics (`mathematics`), Science (`science`), Social Science (`social-science`), English Language & Literature (`english`) and Information Technology (`information-technology`). The id in brackets is the PDF file name.
 
 For each book id, add:
 
@@ -81,9 +81,19 @@ For each book id, add:
 |---|---|
 | Full PDF | Vercel Blob (private): `sidekick/full/<id>.pdf` |
 | 5-page preview PDF | Vercel Blob (private): `sidekick/preview/<id>.pdf` |
+| Cover image | Vercel Blob (private): `sidekick/covers/<id>.webp`, served by `/api/ebooks/<id>/cover` |
 | Cover image | `public/ebook-covers/<id>.webp` (a styled placeholder shows until it exists) |
 
-In local development without a Blob token, PDFs are read from `private-ebooks/full/<id>.pdf` and `private-ebooks/preview/<id>.pdf` through an authenticated route. Production always serves short-lived signed Blob links, and only owners receive the full file.
+### Uploading the e-books
+
+1. Vercel → your project → **Storage** → **Create** → **Blob**, choose **Private** access, and connect it to the project (Production and Preview). Vercel adds `BLOB_READ_WRITE_TOKEN` to the project's env vars.
+2. Copy that token into your local `.env` as `BLOB_READ_WRITE_TOKEN=...`.
+3. Put the full PDFs in `private-ebooks/full/`, named by e-book id from `src/data/ebooks-config.ts` (`mathematics.pdf`, `science.pdf`, `social-science.pdf`, `english.pdf`, `information-technology.pdf`). The folder is gitignored.
+4. `npm run ebooks:publish` makes a 5-page preview and a cover (from page 1) for every PDF, then uploads the full PDF, preview and cover to `sidekick/full/`, `sidekick/preview/` and `sidekick/covers/` in the private store.
+
+Covers are served by `/api/ebooks/<id>/cover` straight from Blob, so adding or replacing a book needs no commit and no redeploy. Books without a cover yet show a styled title card.
+
+In local development without a Blob token, PDFs and covers are read from `private-ebooks/` through the same routes. Production always serves short-lived signed Blob links, and only owners receive the full file.
 
 ## Technology
 

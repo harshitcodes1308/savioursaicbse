@@ -10,6 +10,7 @@ import { RazorpayButton } from "@/components/RazorpayButton";
 import { EbookCover } from "@/components/ebooks/EbookCover";
 import {
   EBOOK_BUNDLE_FEATURES,
+  EBOOK_BUNDLE_VALUE,
   EBOOK_BUNDLE_PRICE,
   EBOOK_PREVIEW_PAGES,
   EBOOK_SINGLE_PRICE,
@@ -70,7 +71,7 @@ export default function EbooksLibraryPage() {
             <div style={{ color: "var(--accent-gold)", font: "700 10px var(--font-body)", letterSpacing: ".14em", textTransform: "uppercase" }}>Sidekick bundle · best value</div>
             <div style={{ display: "flex", alignItems: "baseline", gap: 8, margin: "4px 0 6px", flexWrap: "wrap" }}>
               <span style={{ color: "var(--text-primary)", font: "700 30px var(--font-display)", lineHeight: 1 }}>₹{EBOOK_BUNDLE_PRICE}</span>
-              <span style={{ color: "var(--text-muted)", font: "400 13px var(--font-body)" }}><s>₹{EBOOK_SINGLE_PRICE * EBOOK_SUBJECTS.length}</s> · one-time</span>
+              <span style={{ color: "var(--text-muted)", font: "400 13px var(--font-body)" }}><s>₹{EBOOK_BUNDLE_VALUE}</s> · one-time</span>
             </div>
             <div style={{ display: "flex", flexWrap: "wrap", gap: "4px 14px" }}>
               {EBOOK_BUNDLE_FEATURES.map((f) => (

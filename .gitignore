@@ -47,3 +47,6 @@ next-env.d.ts
 
 # local tooling
 /.claude/
+
+# Paid Sidekick e-book PDFs (uploaded to private Vercel Blob, never committed)
+private-ebooks/

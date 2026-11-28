@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { EBOOK_BUNDLE_FEATURES } from '@/lib/ebook-access';
+import { EBOOK_BUNDLE_FEATURES, EBOOK_BUNDLE_VALUE } from '@/lib/ebook-access';
 
 // ─── WebGL Shader Background ─────────────────────────────────
 
@@ -338,7 +338,7 @@ const savioursPlans: (PricingCardProps & { key: PlanKey })[] = [
     price: '299',
     priceSymbol: '₹',
     billingLabel: 'one-time',
-    savingsLabel: '₹490 of e-books if bought separately',
+    savingsLabel: `₹${EBOOK_BUNDLE_VALUE} if bought separately`,
     features: EBOOK_BUNDLE_FEATURES,
     buttonText: 'Get the Bundle',
     buttonVariant: 'primary',

@@ -6,6 +6,8 @@ import { Sun, Moon } from "lucide-react";
 import { useTheme } from "@/components/providers/theme-provider";
 import { useScrollReveal } from "../useScrollReveal";
 import "./saviours-landing.css";
+import { EBOOK_BUNDLE_FEATURES, EBOOK_BUNDLE_VALUE } from "@/lib/ebook-access";
+import { EBOOK_SUBJECTS } from "@/data/ebooks-config";
 
 /* ============================================================
    SAVIOURS AI · CBSE — public landing page
@@ -124,7 +126,7 @@ interface Tool {
 }
 
 const TOOLS: Tool[] = [
-  { glyph: "◆", tier: "CORE", name: "Sidekick E-books", meta: "10 books", desc: "Exam-focused CBSE companions for every subject, read right inside the platform. Preview any book free.", tags: ["Ebooks", "Revision"], href: "/dashboard/ebooks", wide: true },
+  { glyph: "◆", tier: "CORE", name: "Sidekick E-books", meta: `${EBOOK_SUBJECTS.length} books`, desc: "Exam-focused CBSE companions for every subject, read right inside the platform. Preview any book free.", tags: ["Ebooks", "Revision"], href: "/dashboard/ebooks", wide: true },
   { glyph: "◎", tier: "FREE", name: "Smart Planner", meta: "Daily", desc: "Maps your remaining syllabus against your exam date and builds a real daily schedule, not just a list.", tags: ["Planning"], href: "/dashboard/planner" },
   { glyph: "◉", tier: "FREE", name: "Focus Mode", meta: "Pomodoro", desc: "A distraction-free environment with a session tracker, so you see how long you actually studied.", tags: ["Focus"], href: "/dashboard/focus" },
   { glyph: "▣", tier: "FREE", name: "Competency Test", meta: "PYQ-based", desc: "Timed competency-based tests built from previous year questions that simulate real board exam pressure.", tags: ["PYQ", "Timed"], href: "/dashboard/precision-practice", wide: true },
@@ -376,7 +378,7 @@ const PLANS: Plan[] = [
   },
   {
     tag: "SIDEKICK BUNDLE", price: "₹299", period: "one-time", cta: "Get the Bundle →", featured: true, badge: "BEST VALUE",
-    features: ["All 10 Sidekick e-books", "Every upcoming Sidekick e-book", "Pro plan included", "All study tools and practice", "₹490 of e-books if bought separately"],
+    features: [...EBOOK_BUNDLE_FEATURES, `₹${EBOOK_BUNDLE_VALUE} if bought separately`],
   },
 ];
 

@@ -1,13 +1,20 @@
 "use client";
 
-import { useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 
 /**
- * Cover art for a Sidekick e-book. Loads /ebook-covers/<id>.webp and falls back
- * to a styled title card until that image is added.
+ * Cover art for a Sidekick e-book, served from Blob by /api/ebooks/<id>/cover.
+ * Falls back to a styled title card until that book has been published.
  */
 export function EbookCover({ id, name, width, height, style }: { id: string; name: string; width: number; height: number; style?: CSSProperties }) {
   const [failed, setFailed] = useState(false);
+  const imgRef = useRef<HTMLImageElement>(null);
+
+  // A server-rendered <img> can fail before React attaches onError; catch that case too.
+  useEffect(() => {
+    const img = imgRef.current;
+    if (img && img.complete && img.naturalWidth === 0) setFailed(true);
+  }, []);
   const base: CSSProperties = { display: "block", width, height, borderRadius: 8, border: "1px solid var(--bg-border)", flexShrink: 0, ...style };
 
   if (failed) {
@@ -26,6 +33,6 @@ export function EbookCover({ id, name, width, height, style }: { id: string; nam
 
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={`/ebook-covers/${id}.webp`} alt={`${name} Sidekick cover`} width={width} height={height} style={base} onError={() => setFailed(true)} />
+    <img ref={imgRef} src={`/api/ebooks/${id}/cover`} alt={`${name} Sidekick cover`} width={width} height={height} style={base} onError={() => setFailed(true)} />
   );
 }
