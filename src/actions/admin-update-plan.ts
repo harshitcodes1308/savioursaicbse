@@ -1,24 +1,21 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
-import { getCurrentUser } from "@/lib/auth";
+import { getAdminEmail } from "@/lib/admin-auth";
 import { revalidatePath } from "next/cache";
 
 type PlanAction = "FREE" | "PRO" | "BUNDLE";
 
 /**
  * Admin-only action: Update a user's subscription plan.
- * Sets all relevant fields (isPaid, planType, subscriptionStatus, subscriptionExpiry)
- * in a single atomic operation.
- *
- * @param customExpiryDays - Optional: override the default expiry days (30 for monthly, 365 for yearly)
  */
-export async function adminUpdateUserPlan(userId: string, plan: PlanAction, customExpiryDays?: number) {
-    // Auth: Only admins can do this
-    const admin = await getCurrentUser();
-    if (!admin || admin.role !== "ADMIN") {
+export async function adminUpdateUserPlan(userId: string, plan: PlanAction) {
+    const admin = await getAdminEmail();
+    if (!admin) {
         return { success: false, error: "Unauthorized" };
     }
+
+    if (!["FREE", "PRO", "BUNDLE"].includes(plan)) return { success: false, error: "Invalid plan" };
 
     try {
         if (plan === "FREE") {
@@ -32,9 +29,7 @@ export async function adminUpdateUserPlan(userId: string, plan: PlanAction, cust
                 },
             });
         } else if (plan === "PRO") {
-            const days = customExpiryDays ?? daysUntilBoardsEnd();
-            const expiry = new Date();
-            expiry.setDate(expiry.getDate() + days);
+            const expiry = new Date("2027-03-31T23:59:59+05:30");
 
             await prisma.user.update({
                 where: { id: userId },
@@ -46,9 +41,7 @@ export async function adminUpdateUserPlan(userId: string, plan: PlanAction, cust
                 },
             });
         } else if (plan === "BUNDLE") {
-            const days = customExpiryDays ?? daysUntilBoardsEnd();
-            const expiry = new Date();
-            expiry.setDate(expiry.getDate() + days);
+            const expiry = new Date("2027-03-31T23:59:59+05:30");
 
             await prisma.user.update({
                 where: { id: userId },
@@ -56,8 +49,8 @@ export async function adminUpdateUserPlan(userId: string, plan: PlanAction, cust
                     isPaid: true,
                     planType: "BUNDLE",
                     ebooksUnlocked: true,
-                    ebooksUnlockedAt: new Date(),
                     ebooksUnlockSource: "ADMIN",
+                    ebooksUnlockedAt: new Date(),
                     subscriptionStatus: "ACTIVE",
                     subscriptionExpiry: expiry,
                 },
@@ -70,10 +63,4 @@ export async function adminUpdateUserPlan(userId: string, plan: PlanAction, cust
         console.error("Admin plan update error:", error);
         return { success: false, error: "Failed to update plan" };
     }
-}
-
-/** Paid plans run until CBSE boards end (31 Mar 2027). */
-function daysUntilBoardsEnd(): number {
-    const end = new Date("2027-03-31T23:59:59+05:30").getTime();
-    return Math.max(1, Math.ceil((end - Date.now()) / 86_400_000));
 }

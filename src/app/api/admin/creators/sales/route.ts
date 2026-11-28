@@ -1,30 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { jwtVerify } from "jose";
-import { cookies } from "next/headers";
+import { verifyAdmin } from "@/lib/admin-auth";
 import { prisma } from "@/lib/prisma";
 
-async function verifyAdmin(req?: NextRequest): Promise<boolean> {
-  try {
-    const secret = new TextEncoder().encode(process.env.JWT_SECRET + "-admin-panel");
 
-    // 1. Try Authorization header first (set by client from localStorage)
-    const authHeader = req?.headers.get("Authorization");
-    if (authHeader?.startsWith("Bearer ")) {
-      const headerToken = authHeader.slice(7);
-      const { payload } = await jwtVerify(headerToken, secret);
-      return payload.role === "admin";
-    }
-
-    // 2. Fall back to HttpOnly cookie
-    const cookieStore = await cookies();
-    const token = cookieStore.get("admin-token")?.value;
-    if (!token) return false;
-    const { payload } = await jwtVerify(token, secret);
-    return payload.role === "admin";
-  } catch {
-    return false;
-  }
-}
 
 export async function GET(req: NextRequest) {
   if (!(await verifyAdmin(req))) {
@@ -71,10 +49,12 @@ export async function GET(req: NextRequest) {
 
       if (isPaidUser && user.subscriptionExpiry) {
         const expiry = new Date(user.subscriptionExpiry);
-        if (user.planType === "PRO" || user.planType === "BUNDLE") {
-          // One-time purchase; approximate the purchase date from account creation.
-          purchaseDate = user.createdAt;
-          saleAmount = user.planType === "BUNDLE" ? 299 : 99;
+        if (user.planType === "PRO") {
+          purchaseDate = new Date(expiry.getTime() - 30 * 24 * 60 * 60 * 1000);
+          saleAmount = 169;
+        } else if (user.planType === "BUNDLE") {
+          purchaseDate = new Date(expiry.getTime() - 365 * 24 * 60 * 60 * 1000);
+          saleAmount = 599;
         }
 
         // Cap to creation date if calculated date is before creation
@@ -119,21 +99,21 @@ export async function GET(req: NextRequest) {
     // Calculate aggregated stats
     const totalSignups = filteredUsers.length;
     const paidUsers = filteredUsers.filter((u) => u.isPaid);
-    const monthlyCount = paidUsers.filter((u) => u.planType === "PRO").length;
-    const yearlyCount = paidUsers.filter((u) => u.planType === "BUNDLE").length;
+    const proCount = paidUsers.filter((u) => u.planType === "PRO").length;
+    const bundleCount = paidUsers.filter((u) => u.planType === "BUNDLE").length;
     const totalRevenueShare = filteredUsers.reduce((sum, u) => sum + u.revenueShare, 0);
 
     return NextResponse.json({
       creator,
       stats: {
         totalSignups,
-        monthlyCount,
-        yearlyCount,
+        proCount,
+        bundleCount,
         totalRevenueShare,
       },
       students: filteredUsers,
     });
-  } catch (e: any) {
+  } catch (e: unknown) {
     console.error("Error fetching creator sales details for admin:", e);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }

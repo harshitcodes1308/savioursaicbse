@@ -179,6 +179,9 @@ BLOB_READ_WRITE_TOKEN=
 | `NEXT_PUBLIC_RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | Razorpay checkout |
 | `RAZORPAY_WEBHOOK_SECRET` | Razorpay webhook (`/api/razorpay/webhook`, event `payment.captured`) |
 | `BLOB_READ_WRITE_TOKEN` | Private Sidekick PDFs on Vercel Blob |
+| `ADMIN_SWITCH_SECRET` | Optional. Same value in the ICSE and CBSE projects to switch admin workspaces without signing in again |
+| `ADMIN_PASSWORD_HASH` | Optional. Bcrypt hash that overrides the built-in admin password |
+| `INSTAGRAM_USER_ID`, `INSTAGRAM_ACCESS_TOKEN` | Optional. Live Instagram follower count on the admin overview |
 
 No Clerk, Upstash, monthly-plan or Domin8 variables are needed.
 

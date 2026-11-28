@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { ThemedDashboardContent } from "@/components/providers/themed-dashboard";
+import { DashboardActivity } from "@/components/providers/DashboardActivity";
 import { UpgradePrompt } from "@/components/UpgradePrompt";
 import { isLockedRoute, getFeatureInfo } from "@/lib/tier-config";
 import type { SessionUser } from "@/lib/auth";
@@ -42,6 +43,7 @@ export default function DashboardLayout({
 
     return (
         <ThemeProvider>
+            <DashboardActivity />
             <ThemedDashboardContent
                 userName={profile?.name}
                 userEmail={profile?.email}

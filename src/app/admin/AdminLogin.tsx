@@ -1,142 +1,46 @@
 "use client";
-
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-
+import { ArrowRight, ShieldCheck } from "lucide-react";
+import type { CSSProperties } from "react";
+import { CURRENT_WORKSPACE, WORKSPACES } from "@/lib/admin-workspaces";
 export default function AdminLogin() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-    setError("");
-
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault(); setLoading(true); setError("");
+    let response: Response;
     try {
-      const res = await fetch("/api/admin/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
-      });
-      const data = await res.json();
-      if (data.success) {
-        // Also store token in localStorage so API calls can read it
-        // regardless of cookie Path scope
-        if (data.token) localStorage.setItem("admin-token", data.token);
-        router.refresh();
-      } else {
-        setError(data.error || "Login failed");
-      }
+      response = await fetch("/api/admin/login", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: email.trim(), password }) });
     } catch {
-      setError("Network error");
-    } finally {
+      setError("Couldn't reach the server. Check your internet connection and try again.");
       setLoading(false);
+      return;
     }
+    // Read as text first so an HTML error page isn't reported as a connection failure.
+    const raw = await response.text().catch(() => "");
+    let data: { error?: string } = {};
+    try { data = raw ? JSON.parse(raw) : {}; } catch { /* non-JSON response */ }
+    if (!response.ok) {
+      setError(data.error ?? `Sign-in failed (server error ${response.status}). Please try again in a minute.`);
+      setLoading(false);
+      return;
+    }
+    try { localStorage.removeItem("admin-token"); } catch { /* storage blocked */ }
+    setLoading(false);
+    router.refresh();
   };
-
-  return (
-    <div style={{
-      minHeight: "100vh",
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      padding: 20,
-      background: "var(--bg-base)",
-    }}>
-      <form onSubmit={handleSubmit} style={{
-        width: "100%",
-        maxWidth: 400,
-        background: "var(--bg-surface)",
-        border: "1.5px solid rgba(45,129,247,0.15)",
-        borderRadius: "var(--radius-xl)",
-        boxShadow: "0 0 60px rgba(45,129,247,0.06), var(--shadow-card)",
-        padding: "36px 32px",
-        display: "flex",
-        flexDirection: "column",
-        gap: 24,
-      }}>
-        {/* Logo */}
-        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 14 }}>
-          <div style={{
-            width: 56, height: 56, borderRadius: 16,
-            background: "linear-gradient(135deg, #2D81F7 0%, #1F6FE5 100%)",
-            display: "flex", alignItems: "center", justifyContent: "center",
-            fontSize: 24, fontWeight: 900, color: "#FFFFFF",
-            boxShadow: "0 0 30px rgba(45,129,247,0.3)",
-          }}>
-            P
-          </div>
-          <div style={{ textAlign: "center" }}>
-            <h1 style={{
-              fontFamily: "var(--font-display)",
-              fontSize: 22, fontWeight: 700,
-              color: "var(--text-primary)",
-              letterSpacing: "-0.02em",
-            }}>
-              Admin Panel
-            </h1>
-            <p style={{
-              fontFamily: "var(--font-tagline)",
-              fontSize: 11, fontWeight: 400, fontStyle: "italic",
-              color: "rgba(180,175,200,0.6)",
-              marginTop: 4,
-            }}>
-              Saviours AI - Restricted Access
-            </p>
-          </div>
-        </div>
-
-        {/* Error */}
-        {error && (
-          <div style={{
-            fontFamily: "var(--font-body)",
-            fontSize: 12, textAlign: "center",
-            padding: "8px 14px", borderRadius: 10,
-            background: "rgba(248,113,113,0.08)",
-            border: "1px solid rgba(248,113,113,0.15)",
-            color: "var(--status-red)",
-          }}>
-            {error}
-          </div>
-        )}
-
-        {/* Inputs */}
-        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          <input
-            type="email"
-            placeholder="Admin email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="sa-input"
-            required
-          />
-          <input
-            type="password"
-            placeholder="Password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="sa-input"
-            required
-          />
-        </div>
-
-        {/* Submit */}
-        <button type="submit" className="btn-primary" disabled={loading} style={{ width: "100%" }}>
-          {loading ? "Authenticating..." : "Access Admin Panel"}
-        </button>
-
-        {/* Footer */}
-        <p style={{
-          fontFamily: "var(--font-body)",
-          fontSize: 11, textAlign: "center",
-          color: "var(--text-muted)",
-        }}>
-          🔒 This panel is restricted to authorized admins only
-        </p>
-      </form>
-    </div>
-  );
+  const workspace = WORKSPACES[CURRENT_WORKSPACE];
+  return <div className="admin-root admin-login" style={{ "--admin-accent": workspace.accent } as CSSProperties}><form onSubmit={submit} className="admin-login-card">
+    <div className="admin-brand"><span className="admin-brand-mark">S</span><span>Saviours AI<small>ADMIN · {workspace.short}</small></span></div>
+    <div><div className="admin-eyebrow">Restricted access</div><h1>Welcome back.</h1><p>Sign in to manage {workspace.name}.</p></div>
+    {error && <div className="admin-error" role="alert">{error}</div>}
+    <label>Email address<input type="email" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} inputMode="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com"/></label>
+    <label>Password<input type="password" autoComplete="current-password" required value={password} onChange={e => setPassword(e.target.value)}/></label>
+    <button className="admin-button primary" disabled={loading}>{loading ? "Signing in…" : "Sign in"}<ArrowRight size={16}/></button>
+    <div className="admin-login-foot"><ShieldCheck size={14}/>For authorised administrators only</div>
+  </form></div>;
 }
